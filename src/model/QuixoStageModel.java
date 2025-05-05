@@ -10,7 +10,7 @@ import java.util.ArrayList;
 public class QuixoStageModel  extends GameStageModel {
 
     private int nbDice;
-    private DiceModel[] dice;
+    private DiceModel[] dices;
     private DiceGrid grid;
     private TextElement playerName;
 
@@ -27,13 +27,13 @@ public class QuixoStageModel  extends GameStageModel {
     }
 
 
-    public DiceModel[] getDice() {return this.dice;}
+    public DiceModel[] getDices() {return this.dices;}
 
 
-    public void setDice(DiceModel[] dice ) {
-        this.dice = dice;
+    public void setDices(DiceModel[] dices) {
+        this.dices = dices;
         for(int i=0;i<nbDice;i++) {
-            addElement(dice[i]);
+            addElement(dices[i]);
         }
     }
 
