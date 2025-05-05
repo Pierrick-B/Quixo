@@ -10,7 +10,23 @@ import java.awt.*;
 
 public class DiceGrid extends ContainerElement{
 
-    public DiceGrid(String name, int x, int y, int nbRows, int nbCols, GameStageModel gameStageModel) {
-        super(name, x, y, nbRows, nbCols, gameStageModel);
+    public DiceGrid(int x, int y, GameStageModel gameStageModel) {
+        super("dicegrid", x, y, 5, 5, gameStageModel);
     }
+
+    public void setValidCells(int number) {
+        resetReachableCells(false);
+        List<Point> valid = computeValidCells(number);
+        if (valid != null) {
+            for(Point p : valid) {
+                reachableCells[p.y][p.x] = true;
+            }
+        }
+    }
+    public List<Point> computeValidCells(int number) {
+        List<Point> lst = new ArrayList<>();
+        DiceModel d = null;
+        return lst;
+    }
+
 }
