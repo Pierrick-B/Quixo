@@ -33,3 +33,5 @@ The game is developed in Java, and we used the Boardifier framework to help us c
 ## The instructions of the game
 
 - Link to cours-info : [Instructions](https://cours-info.iut-bm.univ-fcomte.fr/index.php/menu-cours-s2/mmi1bobj-menu-2/2652-quixo)
+
+alexis
