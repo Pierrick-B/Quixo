@@ -33,8 +33,8 @@ public class QuixoController extends Controller {
         endGame();
     }
 
-    public boolean isPlayable(int[] coordinates) {
-        return ((coordinates[0] == 0 || coordinates[0] == 4) && (coordinates[1] == 0 || coordinates[1] == 4));
+    public boolean isPlayable(int[] coordinates){
+        return ((coordinates[0]==0 || coordinates[0]==4)&&(coordinates[1]==0 || coordinates[1]==4));
     }
 
     private void playTurn() {
@@ -46,5 +46,60 @@ public class QuixoController extends Controller {
             ActionPlayer play = new ActionPlayer(model, this, decider, null);
             play.start();
         }
+    }
+
+    private void analyseAndPlay(Player currentPlayer) {
+        QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
+        boolean moveOK = false;
+        int[] coordinates = null;
+        Scanner scanner = new Scanner(System.in);
+        while (!moveOK) {
+            System.out.print(currentPlayer.getName() + " > ");
+            String move = scanner.nextLine();
+            coordinates = moveToCoordinates(move);
+            moveOK = isPlayable(coordinates);
+            if (!moveOK) {
+                System.out.println("Illegal move ! Please retry");
+            }
+        }
+        GameElement dice = gameStage.getGrid().getElement(coordinates[1], coordinates[0]);
+        ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coordinates[1], coordinates[0]);
+        actions.setDoEndOfTurn(true);
+        ActionPlayer play = new ActionPlayer(model, this, actions);
+        play.start();
+    }
+
+    private int[] moveToCoordinates(String move) {
+
+        String[][] tableau = {
+                {"A", "1"},
+                {"B", "2"},
+                {"C", "3"},
+                {"D", "4"},
+                {"E", "5"}
+        };
+
+        int[] coordinates = new int[2];
+        coordinates[0] = -1;
+        coordinates[1] = -1;
+
+        for (int i = 0; i < tableau.length; i++) {
+            if (tableau[i][0].equals(String.valueOf(move.charAt(0)))) {
+                coordinates[0] = Integer.parseInt(tableau[i][1]) - 1;
+                break;
+            }
+        }
+
+        coordinates[1] = Character.getNumericValue(move.charAt(1)) - 1;
+
+        return coordinates;
+    }
+
+    public void endOfTurn() {
+        model.setNextPlayer();
+    }
+
+    public void endGame() {
+
     }
 }
