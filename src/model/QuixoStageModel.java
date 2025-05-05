@@ -21,12 +21,14 @@ public class QuixoStageModel  extends GameStageModel {
 
     public DiceGrid  getGrid() {return this.grid;}
 
-    public void setgrid(DiceGrid grid){
+    public void setGrid(DiceGrid grid){
         this.grid = grid;
         addContainer(grid);
     }
 
+
     public DiceModel[] getDice() {return this.dice;}
+
 
     public void setDice(DiceModel[] dice ) {
         this.dice = dice;
@@ -43,6 +45,7 @@ public class QuixoStageModel  extends GameStageModel {
         this.playerName = playerName;
         addElement(playerName);
     }
+
     @Override
     public StageElementsFactory getDefaultElementFactory() {
         return null;
