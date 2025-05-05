@@ -1,9 +1,7 @@
 package model;
 
-import boardifier.model.ContainerElement;
 import boardifier.model.GameStageModel;
 import boardifier.model.StageElementsFactory;
-import boardifier.model.TextElement;
 
 public class QuixoStageFactory extends StageElementsFactory {
     private QuixoStageModel stageModel ;
@@ -24,6 +22,6 @@ public class QuixoStageFactory extends StageElementsFactory {
             }
             dices[i] = new DiceModel(i%5, y, stageModel) ;
         }
-        this.stageModel.setDice(dices) ;
+        this.stageModel.setDices(dices) ;
     }
 }

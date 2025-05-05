@@ -14,4 +14,28 @@ public class QuixoController extends Controller {
     public void stageLoop() {
 
     }
+
+    public boolean isPlayable(){
+        return true;
+    }
+
+    public void playTurn() {
+        //différencier humain de l'ordi
+    }
+
+    public void endOfTurn() {
+
+    }
+
+    public void update() {
+
+    }
+
+    public void endGame() {
+
+    }
+
+    public void analyseAndPlay() {
+        //tour pour le joueur humain
+    }
 }
