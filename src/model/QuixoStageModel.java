@@ -48,7 +48,7 @@ public class QuixoStageModel  extends GameStageModel {
 
     @Override
     public StageElementsFactory getDefaultElementFactory() {
-        return null;
+        return new QuixoStageFactory(this);
     }
 
     public boolean checkFace(ArrayList<DiceModel> row){
