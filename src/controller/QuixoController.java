@@ -12,7 +12,6 @@ public class QuixoController extends Controller {
 
     @Override
     public void stageLoop() {
-
     }
 
     public boolean isPlayable(){
@@ -24,15 +23,12 @@ public class QuixoController extends Controller {
     }
 
     public void endOfTurn() {
-
     }
 
     public void update() {
-
     }
 
     public void endGame() {
-
     }
 
     public void analyseAndPlay() {
