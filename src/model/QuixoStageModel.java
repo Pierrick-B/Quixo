@@ -5,6 +5,8 @@ import boardifier.model.Model;
 import boardifier.model.StageElementsFactory;
 import boardifier.model.TextElement;
 
+import java.util.ArrayList;
+
 public class QuixoStageModel  extends GameStageModel {
 
     private int nbDice;
@@ -43,8 +45,51 @@ public class QuixoStageModel  extends GameStageModel {
         return null;
     }
 
+    public boolean checkFace(ArrayList<DiceModel> row){
+        for (int i=1; i< row.size()-1; i++){
+            if (row.get(0).getFace()!= row.get(i).getFace()){
+                return false;
+            }
+        }
+        return true;
+    }
 
+    private void computePartyResult(){
+        int idWinner = -1;
+        DiceModel[] diagonal= new DiceModel[5];
+        int row =5;
+        int col=5;
+        DiceModel.faces faceWinner = DiceModel.faces.N;
 
+        for (int i=0; i<5; i++){
+            diagonal[i] = (DiceModel) grid.getElement(i, i);
+            //row
+            for (int j = 0; j<5; j++){
+                ArrayList<DiceModel> list = new ArrayList<>();
+                list.add((DiceModel) grid.getElement(i, j));
+                if (checkFace(list)== true)
+                    faceWinner = diagonal[i].getFace();
+                    break;
+            }
+            //column
+            for (int j = 0; j<5; j++){
+                ArrayList<DiceModel> list = new ArrayList<>();
+                list.add((DiceModel) grid.getElement(j, i));
+                if (checkFace(list)== true)
+                    break;
+            }
+        }
 
+        if (faceWinner == DiceModel.faces.O)
+            idWinner = 1;
 
+        if (faceWinner == DiceModel.faces.X)
+            idWinner = 0;
+
+        System.out.println("The winner is player "+idWinner);
+        model.setIdWinner(idWinner);
+        model.stopStage();
+    }
+
+    }
 }
