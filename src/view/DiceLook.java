@@ -13,11 +13,11 @@ public class DiceLook extends ElementLook {
 
     protected void render() {
         DiceModel dice = (DiceModel) element;
-        if (dice.getFace() == DiceModel.faces.N) {
+        if (dice.getFace() == DiceModel.Face.N) {
             shape[0][0] = ConsoleColor.WHITE + ConsoleColor.WHITE_BACKGROUND + " " + ConsoleColor.RESET;
-        }else if (dice.getFace() == DiceModel.faces.O) {
+        }else if (dice.getFace() == DiceModel.Face.O) {
             shape[0][0] = ConsoleColor.WHITE + ConsoleColor.BLACK_BACKGROUND + "O" + ConsoleColor.RESET;
-        }else if (dice.getFace() == DiceModel.faces.X) {
+        }else if (dice.getFace() == DiceModel.Face.X) {
             shape[0][0] = ConsoleColor.WHITE + ConsoleColor.BLACK_BACKGROUND + "X" + ConsoleColor.RESET;
         }
     }
