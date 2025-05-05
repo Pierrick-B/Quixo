@@ -5,8 +5,26 @@ import boardifier.model.GameElement;
 import boardifier.model.GameStageModel;
 
 public class DiceModel extends GameElement {
+    public static enum faces {N, X, O} ;
+    private faces face ;
 
     public DiceModel(GameStageModel gameStageModel) {
         super(gameStageModel);
+        face = faces.N ;
     }
+
+    public DiceModel(int x, int y, GameStageModel gameStageModel) {
+        super(x, y, gameStageModel);
+        face = faces.N ;
+    }
+
+    public faces getFace() {
+        return face ;
+    }
+
+    public void setFace(faces face) {
+        this.face = face ;
+    }
+
+
 }
