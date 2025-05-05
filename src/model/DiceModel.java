@@ -6,7 +6,7 @@ import boardifier.model.GameStageModel;
 
 public class DiceModel extends GameElement {
     public static final int X_DICE = 0 ;
-    public static final int Y_DICE = 1 ;
+    public static final int O_DICE = 1 ;
 
     public static enum faces {N, X, O} ;
     private faces face ;
