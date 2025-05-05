@@ -56,19 +56,21 @@ public class QuixoStageModel  extends GameStageModel {
 
     private void computePartyResult(){
         int idWinner = -1;
-        DiceModel[] diagonal= new DiceModel[5];
+        ArrayList<DiceModel> diagonal1= new ArrayList<>();
+        ArrayList<DiceModel> diagonal2 = new ArrayList<>();
         int row =5;
         int col=5;
         DiceModel.faces faceWinner = DiceModel.faces.N;
 
         for (int i=0; i<5; i++){
-            diagonal[i] = (DiceModel) grid.getElement(i, i);
+            diagonal1.add((DiceModel) grid.getElement(i, i));
+            diagonal2.add((DiceModel) grid.getElement(5-i, 5-i));
             //row
             for (int j = 0; j<5; j++){
                 ArrayList<DiceModel> list = new ArrayList<>();
                 list.add((DiceModel) grid.getElement(i, j));
                 if (checkFace(list)== true)
-                    faceWinner = diagonal[i].getFace();
+                    faceWinner = diagonal1.get(i).getFace();
                     break;
             }
             //column
@@ -79,6 +81,11 @@ public class QuixoStageModel  extends GameStageModel {
                     break;
             }
         }
+        //diagonals
+        if (checkFace(diagonal1)== true)
+            faceWinner = diagonal1.get(0).getFace();
+        if (checkFace(diagonal2)== true)
+            faceWinner = diagonal2.get(0).getFace();
 
         if (faceWinner == DiceModel.faces.O)
             idWinner = 1;
@@ -91,5 +98,5 @@ public class QuixoStageModel  extends GameStageModel {
         model.stopStage();
     }
 
-    }
+
 }
