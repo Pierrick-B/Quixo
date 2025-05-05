@@ -3,7 +3,6 @@ import boardifier.model.GameException;
 import boardifier.view.View;
 import boardifier.control.StageFactory;
 import boardifier.model.Model;
-import control.HoleController;
 import controller.QuixoController;
 
 public class Quixo {
