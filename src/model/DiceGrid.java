@@ -28,7 +28,15 @@ public class DiceGrid extends ContainerElement{
         for(int x=0; x<5; x++){
             for(int y=0; y<5; y++){
                 if(x==0 || y==0 || x==5 || y==5){
-                    lst.add(new Point(x, y));
+                    if(d.getFace() == DiceModel.Face.N){
+                        lst.add(new Point(x, y));
+                    }
+                    if(d.getFace() == DiceModel.Face.X && getModel().getIdPlayer()==DiceModel.X_DICE){
+                        lst.add(new Point(x, y));
+                    }
+                    if(d.getFace() == DiceModel.Face.O && getModel().getIdPlayer()==DiceModel.O_DICE){
+                        lst.add(new Point(x, y));
+                    }
                 }
             }
         }
