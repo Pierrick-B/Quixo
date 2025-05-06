@@ -1,6 +1,8 @@
 package model;
 
 import boardifier.control.ActionFactory;
+import boardifier.control.ActionPlayer;
+import boardifier.model.action.ActionList;
 import boardifier.model.GameStageModel;
 import boardifier.model.Model;
 import boardifier.model.StageElementsFactory;
@@ -113,35 +115,5 @@ public class QuixoStageModel  extends GameStageModel {
 
     }
 
-
-    public void pushDice(DiceModel dice, int x, int y) {
-        double videX = dice.getX() ;
-        double videY = dice.getY() ;
-
-        if (videX < x) {
-            for (int i = (int) videX; i <= x; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(4*i + 2, y) ;
-                ActionFactory.generatePutInContainer(model, diceBoard, "grid", 4*i - 2, y) ;
-            }
-        }
-        else if (videX > x) {
-            for (int i = (int) videX; i <= x; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(4*i +2, y) ;
-                ActionFactory.generatePutInContainer(model, diceBoard, "grid", 4*i + 6, y) ;
-            }
-        }
-        else if (videY < y) {
-            for (int i = (int) videX; i <= x; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(x, 2*i + 1) ;
-                ActionFactory.generatePutInContainer(model, diceBoard, "grid", x, 2*i - 1) ;
-            }
-        }
-        else if (videY > y) {
-            for (int i = (int) videX; i <= x; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(x, 2*i + 1) ;
-                ActionFactory.generatePutInContainer(model, diceBoard, "grid", x, 2*i + 3) ;
-            }
-        }
-    }
 
 }
