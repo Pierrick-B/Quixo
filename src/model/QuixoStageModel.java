@@ -120,26 +120,26 @@ public class QuixoStageModel  extends GameStageModel {
 
         if (videX < x) {
             for (int i = (int) videX; i <= x; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(i, y) ;
-                ActionFactory.generatePutInContainer(model, diceBoard, "grid", i-1, y) ;
+                DiceModel diceBoard = (DiceModel) grid.getElement(4*i + 2, y) ;
+                ActionFactory.generatePutInContainer(model, diceBoard, "grid", 4*i - 2, y) ;
             }
         }
         else if (videX > x) {
             for (int i = (int) videX; i <= x; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(i, y) ;
-                ActionFactory.generatePutInContainer(model, diceBoard, "grid", i+1, y) ;
+                DiceModel diceBoard = (DiceModel) grid.getElement(4*i +2, y) ;
+                ActionFactory.generatePutInContainer(model, diceBoard, "grid", 4*i + 6, y) ;
             }
         }
         else if (videY < y) {
             for (int i = (int) videX; i <= x; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(x, i) ;
-                ActionFactory.generatePutInContainer(model, diceBoard, "grid", x, i-1) ;
+                DiceModel diceBoard = (DiceModel) grid.getElement(x, 2*i + 1) ;
+                ActionFactory.generatePutInContainer(model, diceBoard, "grid", x, 2*i - 1) ;
             }
         }
         else if (videY > y) {
             for (int i = (int) videX; i <= x; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(x, i) ;
-                ActionFactory.generatePutInContainer(model, diceBoard, "grid", x, i+1) ;
+                DiceModel diceBoard = (DiceModel) grid.getElement(x, 2*i + 1) ;
+                ActionFactory.generatePutInContainer(model, diceBoard, "grid", x, 2*i + 3) ;
             }
         }
     }
