@@ -164,33 +164,26 @@ public class QuixoController extends Controller {
 
         ActionList listeActions = new ActionList() ;
 
-        System.out.println(videX + " " + videY);
-        System.out.println(x + " " + y);
-
         if (videX < x) {
             for (int i = (int)videX; i <= x-1; i++) {
-                System.out.println(i + " " + y);
                 DiceModel diceBoard = (DiceModel) gameStage.getGrid().getElement(y, i+1) ;
                 listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", y, i)) ;
             }
         }
         else if (videX > x) {
             for (int i = (int)videX; i >= x+1; i--) {
-                System.out.println(i + " " + y);
                 DiceModel diceBoard = (DiceModel) gameStage.getGrid().getElement(y, i-1) ;
                 listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", y, i)) ;
             }
         }
         else if (videY < y) {
             for (int i = (int)videY; i <= y-1; i++) {
-                System.out.println(i + " " + y);
                 DiceModel diceBoard = (DiceModel) gameStage.getGrid().getElement(i+1, x) ;
                 listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", i, x)) ;
             }
         }
         else if (videY > y) {
             for (int i = (int)videY; i >= y+1; i--) {
-                System.out.println(i + " " + y);
                 DiceModel diceBoard = (DiceModel) gameStage.getGrid().getElement(i-1, x) ;
                 listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", i, x)) ;
             }
