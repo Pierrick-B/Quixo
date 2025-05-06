@@ -33,6 +33,7 @@ public class QuixoController extends Controller {
         update();
         while (!model.isEndStage()) {
             GameElement dice = playTurn();
+            dice.setVisible(false);
             List<int[]> listPossible = possiblePosition(dice);
             update();
             secondPlayTurn(model.getCurrentPlayer(), listPossible, dice);
@@ -162,6 +163,8 @@ public class QuixoController extends Controller {
         double videX = (dice.getX()-2)/4 ;
         double videY = (dice.getY()-2)/2 ;
 
+        
+
         ActionList listeActions = new ActionList() ;
 
         if (videX < x) {
@@ -190,9 +193,11 @@ public class QuixoController extends Controller {
         }
         else {System.out.println("probleme");}
 
-        if (model.getCurrentPlayer().getType() == DiceModel.O_DICE)
+        System.out.println(model.getIdPlayer());
+
+        if (model.getIdPlayer() == DiceModel.O_DICE)
             dice.setFace(DiceModel.Face.O) ;
-        else if (model.getCurrentPlayer().getType() == DiceModel.O_DICE)
+        else if (model.getIdPlayer() == DiceModel.X_DICE)
             dice.setFace(DiceModel.Face.X) ;
 
         listeActions.addAll(ActionFactory.generatePutInContainer(model, dice, "dicegrid", y, x)) ;
