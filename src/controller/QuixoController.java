@@ -14,7 +14,9 @@ import model.DiceModel;
 import model.QuixoStageModel;
 
 import java.io.IOException;
+import java.sql.Array;
 import java.sql.SQLOutput;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class QuixoController extends Controller {
@@ -27,14 +29,14 @@ public class QuixoController extends Controller {
     public void stageLoop() {
         update();
         while (!model.isEndStage()) {
-            playTurn();
+            GameElement dice = playTurn();
+            ArrayList<int[]> listPossible = possiblePosition(dice);
             update();
-            //Deuxieme phase
-
+            secondPlayTurn(listPossible);
             endOfTurn();
+            update();
             QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
             gameStage.computePartyResult();
-            update();
         }
         endGame();
     }
@@ -46,18 +48,20 @@ public class QuixoController extends Controller {
         return grid.canReachCell(coordinates[0], coordinates[1]);
     }
 
-    private void playTurn() {
+    private GameElement playTurn() {
         Player currentPlayer = model.getCurrentPlayer();
+        GameElement dice = null;
         if (currentPlayer.getType() == Player.HUMAN) {
-            analyseAndPlay(currentPlayer);
+            dice = analyseAndPlay(currentPlayer);
         } else {
             QuixoDecider decider = new QuixoDecider(model, this);
             ActionPlayer play = new ActionPlayer(model, this, decider, null);
             play.start();
         }
+        return dice;
     }
 
-    private void analyseAndPlay(Player currentPlayer) {
+    private GameElement analyseAndPlay(Player currentPlayer) {
         QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
         boolean moveOK = false;
         int[] coordinates = null;
@@ -76,6 +80,7 @@ public class QuixoController extends Controller {
         actions.setDoEndOfTurn(true);
         ActionPlayer play = new ActionPlayer(model, this, actions);
         play.start();
+        return dice;
     }
 
     private int[] moveToCoordinates(String move) {
@@ -102,6 +107,22 @@ public class QuixoController extends Controller {
         coordinates[1] = Character.getNumericValue(move.charAt(1)) - 1;
 
         return coordinates;
+    }
+
+    public ArrayList<int[]> possiblePosition(GameElement d){
+        ArrayList<int[]> listPossible = new ArrayList<>();
+        int x = (int) d.getX();
+        int y = (int) d.getY();
+        if(x!=0){ listPossible.add(new int[]{0, y}); }
+        if(x!=4){ listPossible.add(new int[]{4, y}); }
+        if(y!=0){ listPossible.add(new int[]{x, 0}); }
+        if(y!=4){ listPossible.add(new int[]{x, 4}); }
+
+        return listPossible;
+    }
+
+    public void secondPlayTurn(ArrayList<int[]> list){
+
     }
 
     public void endOfTurn() {
