@@ -105,6 +105,32 @@ public class QuixoStageModel  extends GameStageModel {
         model.setIdWinner(idWinner);
         model.stopStage();
     }
-    
+
+
+    public boolean pushDice(DiceModel dice, int x, int y) {
+        int mode ;
+
+        int videX = 0 ;
+        int videY = 0 ;
+        for (int i=0 ; i<this.getDices().length; i++) {
+            if (this.getDices()[i] == null) {
+                videX = i%5 ;
+                videY = i/5 ;
+                break;
+            }
+        }
+
+        if (x == videX) {mode = 0 ;}
+        else if (y == videY) {mode = 1 ;}
+        else {return false ;}
+
+        if (mode == 0) {
+            for (int i = videY*5 + videX; i > 0 ; i -= 5) {
+                
+            }
+        }
+
+        return true ;
+    }
 
 }
