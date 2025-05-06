@@ -105,6 +105,6 @@ public class QuixoStageModel  extends GameStageModel {
         model.setIdWinner(idWinner);
         model.stopStage();
     }
-
+    
 
 }

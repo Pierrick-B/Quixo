@@ -20,7 +20,7 @@ public class QuixoStageView extends GameStageView {
         QuixoStageModel model = (QuixoStageModel) gameStageModel;
 
         addLook(new TextLook(model.getPlayerName()));
-        addLook(new ClassicBoardLook(5, 5, model.getGrid(), 1, 1, true));
+        addLook(new ClassicBoardLook(2, 4, model.getGrid(), 1, 1, true));
 
         for(int i=0;i<25;i++) {
             addLook(new DiceLook(model.getDices()[i]));
