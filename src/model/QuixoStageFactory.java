@@ -28,6 +28,7 @@ public class QuixoStageFactory extends StageElementsFactory {
         DiceModel[] dices = new DiceModel[25] ;
         for (int i = 0; i < 25; i++) {
             dices[i] = new DiceModel(i%5, i/5, stageModel) ;
+            board.addElement(dices[i], i%5, i/5);
         }
         this.stageModel.setDices(dices) ;
 
