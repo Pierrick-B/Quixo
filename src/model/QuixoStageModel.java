@@ -60,7 +60,7 @@ public class QuixoStageModel  extends GameStageModel {
         return true;
     }
 
-    private void computePartyResult(){
+    public void computePartyResult(){
         int idWinner = -1;
         ArrayList<DiceModel> diagonal1= new ArrayList<>();
         ArrayList<DiceModel> diagonal2 = new ArrayList<>();
@@ -101,9 +101,13 @@ public class QuixoStageModel  extends GameStageModel {
         if (faceWinner == DiceModel.Face.X)
             idWinner = 0;
 
-        System.out.println("The winner is player "+idWinner);
-        model.setIdWinner(idWinner);
-        model.stopStage();
+        if(idWinner != -1){
+            System.out.println("The winner is player "+idWinner);
+            model.setIdWinner(idWinner);
+            model.stopStage();
+        }
+
+
     }
 
 
@@ -124,11 +128,7 @@ public class QuixoStageModel  extends GameStageModel {
         else if (y == videY) {mode = 1 ;}
         else {return false ;}
 
-        if (mode == 0) {
-            for (int i = videY*5 + videX; i > 0 ; i -= 5) {
-                
-            }
-        }
+        // TODO push the dices
 
         return true ;
     }

@@ -28,6 +28,8 @@ public class QuixoController extends Controller {
         while (!model.isEndStage()) {
             playTurn();
             endOfTurn();
+            QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
+            gameStage.computePartyResult();
             update();
         }
         endGame();
