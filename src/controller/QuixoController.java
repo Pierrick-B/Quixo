@@ -17,6 +17,8 @@ import java.io.IOException;
 import java.sql.Array;
 import java.sql.SQLOutput;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Scanner;
 
 public class QuixoController extends Controller {
@@ -30,9 +32,9 @@ public class QuixoController extends Controller {
         update();
         while (!model.isEndStage()) {
             GameElement dice = playTurn();
-            ArrayList<int[]> listPossible = possiblePosition(dice);
+            List<int[]> listPossible = possiblePosition(dice);
             update();
-            secondPlayTurn( model.getCurrentPlayer(),listPossible);
+            secondPlayTurn(model.getCurrentPlayer(), listPossible);
             endOfTurn();
             update();
             QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
@@ -41,7 +43,7 @@ public class QuixoController extends Controller {
         endGame();
     }
 
-    public boolean isPlayable(int[] coordinates){
+    public boolean isPlayable(int[] coordinates) {
         QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
         DiceGrid grid = (DiceGrid) gameStage.getGrid();
         grid.setValidCells();
@@ -109,22 +111,30 @@ public class QuixoController extends Controller {
         return coordinates;
     }
 
-    public ArrayList<int[]> possiblePosition(GameElement d){
-        ArrayList<int[]> listPossible = new ArrayList<>();
-        int x = (int) d.getX()/4;
-        int y = (int) (d.getY()-1)/2;
-        System.out.println(x +" "+ y);
-        if(x!=0){ listPossible.add(new int[]{0, y}); }
-        if(x!=4){ listPossible.add(new int[]{4, y}); }
-        if(y!=0){ listPossible.add(new int[]{x, 0}); }
-        if(y!=4){ listPossible.add(new int[]{x, 4}); }
-        for (int[] coord: listPossible) {
+    public List<int[]> possiblePosition(GameElement d) {
+        List<int[]> listPossible = new ArrayList<>();
+        int x = (int) d.getX() / 4;
+        int y = (int) (d.getY() - 1) / 2;
+        System.out.println(x + " " + y);
+        if (x != 0) {
+            listPossible.add(new int[]{0, y});
+        }
+        if (x != 4) {
+            listPossible.add(new int[]{4, y});
+        }
+        if (y != 0) {
+            listPossible.add(new int[]{x, 0});
+        }
+        if (y != 4) {
+            listPossible.add(new int[]{x, 4});
+        }
+        for (int[] coord : listPossible) {
             System.out.println("x : " + coord[0] + " ; y : " + coord[1]);
         }
         return listPossible;
     }
 
-    public void secondPlayTurn(Player currentPlayer,ArrayList<int[]> list){
+    public void secondPlayTurn(Player currentPlayer, List<int[]> list) {
         QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
         boolean moveOK = false;
         int[] coordinates = null;
@@ -133,15 +143,17 @@ public class QuixoController extends Controller {
             System.out.print(currentPlayer.getName() + " where > ");
             String move = scanner.nextLine();
             coordinates = moveToCoordinates(move);
-            if (list.contains(coordinates))
-                moveOK = true;
-            else System.out.println("Illegal move ! Please retry");
-        }while(moveOK!=true);
-            GameElement dice = gameStage.getGrid().getElement(coordinates[1], coordinates[0]);
-            ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coordinates[1], coordinates[0]);
-            actions.setDoEndOfTurn(true);
-            ActionPlayer play = new ActionPlayer(model, this, actions);
-            play.start();
+            for (int[] tab : list) {
+                if (Arrays.equals(tab, coordinates)) {
+                    moveOK = true;
+                }
+            }
+            if (moveOK == false) {
+                System.out.println("Illegal move ! Please retry");
+            }
+        } while (moveOK != true);
+        DiceModel dice = (DiceModel) gameStage.getGrid().getElement(coordinates[1], coordinates[0]);
+        gameStage.pushDice(dice, coordinates[0], coordinates[1]);
     }
 
     public void endOfTurn() {
