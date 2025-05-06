@@ -1,5 +1,6 @@
 package model;
 
+import boardifier.control.ActionFactory;
 import boardifier.model.GameStageModel;
 import boardifier.model.Model;
 import boardifier.model.StageElementsFactory;
@@ -52,7 +53,7 @@ public class QuixoStageModel  extends GameStageModel {
     }
 
     public boolean checkFace(ArrayList<DiceModel> row){
-        for (int i=1; i< row.size()-1; i++){
+        for (int i=1; i< row.size(); i++){
             if (row.get(0).getFace()!= row.get(i).getFace()){
                 return false;
             }
@@ -69,7 +70,7 @@ public class QuixoStageModel  extends GameStageModel {
 
         for (int i=0; i<5; i++){
             diagonal1.add((DiceModel) grid.getElement(i, i));
-            diagonal2.add((DiceModel) grid.getElement(5-i, 5-i));
+            diagonal2.add((DiceModel) grid.getElement(4-i, 4-i));
             ArrayList<DiceModel> listrow = new ArrayList<>();
             ArrayList<DiceModel> listcol = new ArrayList<>();
             //row
@@ -111,26 +112,34 @@ public class QuixoStageModel  extends GameStageModel {
     }
 
 
-    public boolean pushDice(DiceModel dice, int x, int y) {
-        int mode ;
+    public void pushDice(DiceModel dice, int x, int y) {
+        double videX = dice.getX() ;
+        double videY = dice.getY() ;
 
-        int videX = 0 ;
-        int videY = 0 ;
-        for (int i=0 ; i<this.getDices().length; i++) {
-            if (this.getDices()[i] == null) {
-                videX = i%5 ;
-                videY = i/5 ;
-                break;
+        if (videX < x) {
+            for (int i = (int) videX; i <= x; i++) {
+                DiceModel diceBoard = (DiceModel) grid.getElement(i, y) ;
+                ActionFactory.generatePutInContainer(model, diceBoard, "grid", i-1, y) ;
             }
         }
-
-        if (x == videX) {mode = 0 ;}
-        else if (y == videY) {mode = 1 ;}
-        else {return false ;}
-
-        // TODO push the dices
-
-        return true ;
+        else if (videX > x) {
+            for (int i = (int) videX; i <= x; i++) {
+                DiceModel diceBoard = (DiceModel) grid.getElement(i, y) ;
+                ActionFactory.generatePutInContainer(model, diceBoard, "grid", i+1, y) ;
+            }
+        }
+        else if (videY < y) {
+            for (int i = (int) videX; i <= x; i++) {
+                DiceModel diceBoard = (DiceModel) grid.getElement(x, i) ;
+                ActionFactory.generatePutInContainer(model, diceBoard, "grid", x, i-1) ;
+            }
+        }
+        else if (videY > y) {
+            for (int i = (int) videX; i <= x; i++) {
+                DiceModel diceBoard = (DiceModel) grid.getElement(x, i) ;
+                ActionFactory.generatePutInContainer(model, diceBoard, "grid", x, i+1) ;
+            }
+        }
     }
 
 }
