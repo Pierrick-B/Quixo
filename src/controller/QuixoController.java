@@ -86,27 +86,26 @@ public class QuixoController extends Controller {
     }
 
     private int[] moveToCoordinates(String move) {
-
-        String[][] tableau = {
-                {"A", "1"},
-                {"B", "2"},
-                {"C", "3"},
-                {"D", "4"},
-                {"E", "5"}
-        };
-
         int[] coordinates = new int[2];
-        coordinates[0] = -1;
-        coordinates[1] = -1;
+        coordinates[0] = -1; // Valeurs par défaut pour
+        coordinates[1] = -1; // gérer les cas d'erreurs
 
-        for (int i = 0; i < tableau.length; i++) {
-            if (tableau[i][0].equals(String.valueOf(move.charAt(0)))) {
-                coordinates[0] = Integer.parseInt(tableau[i][1]) - 1;
-                break;
-            }
+        if (move == null || move.length() != 2) {
+            return coordinates; // -> Affichage de : "Illegal move ! Please retry"
         }
 
-        coordinates[1] = Character.getNumericValue(move.charAt(1)) - 1;
+        char firstChar = move.charAt(0);
+        char secondChar = move.charAt(1);
+
+        if (firstChar >= 'A' && firstChar <= 'E') {
+            coordinates[0] = firstChar - 'A';
+        } else if (firstChar >= 'a' && firstChar <= 'e') {
+            coordinates[0] = firstChar - 'a';
+        }
+
+        if (secondChar >= '1' && secondChar <= '5') {
+            coordinates[1] = Character.getNumericValue(secondChar) - 1;
+        }
 
         return coordinates;
     }
