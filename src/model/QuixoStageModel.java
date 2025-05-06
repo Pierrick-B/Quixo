@@ -70,20 +70,20 @@ public class QuixoStageModel  extends GameStageModel {
         for (int i=0; i<5; i++){
             diagonal1.add((DiceModel) grid.getElement(i, i));
             diagonal2.add((DiceModel) grid.getElement(5-i, 5-i));
+            ArrayList<DiceModel> listrow = new ArrayList<>();
+            ArrayList<DiceModel> listcol = new ArrayList<>();
             //row
             for (int j = 0; j<5; j++){
-                ArrayList<DiceModel> list = new ArrayList<>();
-                list.add((DiceModel) grid.getElement(i, j));
-                if (checkFace(list)) {
+                listrow.add((DiceModel) grid.getElement(i, j));
+                if (checkFace(listrow)) {
                     faceWinner = diagonal1.get(i).getFace();
                     break;
                 }
             }
             //column
             for (int j = 0; j<5; j++){
-                ArrayList<DiceModel> list = new ArrayList<>();
-                list.add((DiceModel) grid.getElement(j, i));
-                if (checkFace(list)) {
+                listcol.add((DiceModel) grid.getElement(j, i));
+                if (checkFace(listcol)) {
                     faceWinner = diagonal1.get(i).getFace();
                     break;
                 }
