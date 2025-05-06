@@ -9,6 +9,7 @@ import boardifier.model.Model;
 import boardifier.model.Player;
 import boardifier.model.action.ActionList;
 import boardifier.view.View;
+import model.DiceGrid;
 import model.DiceModel;
 import model.QuixoStageModel;
 
@@ -27,6 +28,9 @@ public class QuixoController extends Controller {
         update();
         while (!model.isEndStage()) {
             playTurn();
+            update();
+            //Deuxieme phase
+
             endOfTurn();
             QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
             gameStage.computePartyResult();
@@ -36,7 +40,10 @@ public class QuixoController extends Controller {
     }
 
     public boolean isPlayable(int[] coordinates){
-        return ((coordinates[0]==0 || coordinates[0]==4)&&(coordinates[1]==0 || coordinates[1]==4));
+        QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
+        DiceGrid grid = (DiceGrid) gameStage.getGrid();
+        grid.setValidCells();
+        return grid.canReachCell(coordinates[0], coordinates[1]);
     }
 
     private void playTurn() {
