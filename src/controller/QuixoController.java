@@ -152,11 +152,8 @@ public class QuixoController extends Controller {
                 System.out.println("Illegal move ! Please retry");
             }
         } while (moveOK != true);
-        GameElement dice = gameStage.getGrid().getElement(coordinates[1], coordinates[0]);
-        ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coordinates[1], coordinates[0]);
-        actions.setDoEndOfTurn(true);
-        ActionPlayer play = new ActionPlayer(model, this, actions);
-        play.start();
+        DiceModel dice = (DiceModel) gameStage.getGrid().getElement(coordinates[1], coordinates[0]);
+        gameStage.pushDice(dice, coordinates[0], coordinates[1]);
     }
 
     public void endOfTurn() {
