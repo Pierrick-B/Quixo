@@ -65,14 +65,16 @@ public class QuixoStageModel  extends GameStageModel {
         int idWinner = -1;
         ArrayList<DiceModel> diagonal1= new ArrayList<>();
         ArrayList<DiceModel> diagonal2 = new ArrayList<>();
+        ArrayList<DiceModel> listrow = new ArrayList<>();
+        ArrayList<DiceModel> listcol = new ArrayList<>();
 
         DiceModel.Face faceWinner = DiceModel.Face.N;
 
         for (int i=0; i<5; i++){
             diagonal1.add((DiceModel) grid.getElement(i, i));
             diagonal2.add((DiceModel) grid.getElement(4-i, 4-i));
-            ArrayList<DiceModel> listrow = new ArrayList<>();
-            ArrayList<DiceModel> listcol = new ArrayList<>();
+            listrow.clear();
+            listcol.clear();
             //row
             for (int j = 0; j<5; j++){
                 listrow.add((DiceModel) grid.getElement(i, j));
@@ -92,9 +94,9 @@ public class QuixoStageModel  extends GameStageModel {
         }
         //diagonals
         if (checkFace(diagonal1))
-            faceWinner = diagonal1.get(0).getFace();
+            faceWinner = diagonal1.get(1).getFace();
         if (checkFace(diagonal2))
-            faceWinner = diagonal2.get(0).getFace();
+            faceWinner = diagonal2.get(1).getFace();
 
         if (faceWinner == DiceModel.Face.O)
             idWinner = 1;
