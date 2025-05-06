@@ -122,7 +122,7 @@ public class QuixoController extends Controller {
     }
 
     public void secondPlayTurn(ArrayList<int[]> list){
-
+        
     }
 
     public void endOfTurn() {
