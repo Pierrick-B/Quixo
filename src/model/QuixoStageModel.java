@@ -54,9 +54,9 @@ public class QuixoStageModel  extends GameStageModel {
         return new QuixoStageFactory(this);
     }
 
-    public boolean checkFace(ArrayList<DiceModel> row){
+    public boolean checkFace(ArrayList<DiceModel.Face> row){
         for (int i=1; i< row.size(); i++){
-            if (row.get(0).getFace()!= row.get(i).getFace()){
+            if (row.get(0)!= row.get(i)){
                 return false;
             }
         }
@@ -65,40 +65,50 @@ public class QuixoStageModel  extends GameStageModel {
 
     public void computePartyResult(){
         int idWinner = -1;
-        ArrayList<DiceModel> diagonal1= new ArrayList<>();
-        ArrayList<DiceModel> diagonal2 = new ArrayList<>();
-        ArrayList<DiceModel> listrow = new ArrayList<>();
-        ArrayList<DiceModel> listcol = new ArrayList<>();
+        ArrayList<DiceModel.Face> diagonal1= new ArrayList<>();
+        ArrayList<DiceModel.Face> diagonal2 = new ArrayList<>();
+
 
         DiceModel.Face faceWinner = DiceModel.Face.N;
 
         for (int i=0; i<5; i++){
-            diagonal1.add((DiceModel) grid.getElement(i, i));
-            diagonal2.add((DiceModel) grid.getElement(4-i, 4-i));
-            listrow.clear();
-            listcol.clear();
+            DiceModel diceD = (DiceModel) grid.getElement(i, i);
+            diagonal1.add(diceD.getFace());
+            DiceModel diceD2 = (DiceModel) grid.getElement(4-i, 4-i);
+            diagonal1.add(diceD2.getFace());
+
+            ArrayList<DiceModel.Face> listrow = new ArrayList<>();
+            ArrayList<DiceModel.Face>listcol = new ArrayList<>();
             //row
             for (int j = 0; j<5; j++){
-                listrow.add((DiceModel) grid.getElement(i, j));
+                DiceModel dice = (DiceModel) grid.getElement(j, i);
+                listrow.add(dice.getFace());
                 if (checkFace(listrow)) {
-                    faceWinner = diagonal1.get(i).getFace();
+                    faceWinner = diagonal1.get(i);
                     break;
                 }
             }
+
             //column
             for (int j = 0; j<5; j++){
-                listcol.add((DiceModel) grid.getElement(j, i));
+                DiceModel dice = (DiceModel) grid.getElement(j, i);
+                listcol.add(dice.getFace());
                 if (checkFace(listcol)) {
-                    faceWinner = diagonal1.get(i).getFace();
+                    faceWinner = diagonal1.get(i);
                     break;
                 }
+
             }
+            for(int l =0; l< listcol.size(); l++ )
+                System.out.println("col "+ listcol.get(l));
+
         }
+
         //diagonals
         if (checkFace(diagonal1))
-            faceWinner = diagonal1.get(1).getFace();
+            faceWinner = diagonal1.get(1);
         if (checkFace(diagonal2))
-            faceWinner = diagonal2.get(1).getFace();
+            faceWinner = diagonal2.get(1);
 
         if (faceWinner == DiceModel.Face.O)
             idWinner = 1;
