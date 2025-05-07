@@ -12,6 +12,7 @@ import model.DiceModel;
 import model.QuixoStageModel;
 import util.ConsoleManager;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
