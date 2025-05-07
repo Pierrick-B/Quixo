@@ -11,9 +11,6 @@ import model.DiceGrid;
 import model.DiceModel;
 import model.QuixoStageModel;
 
-import java.io.IOException;
-import java.sql.Array;
-import java.sql.SQLOutput;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
