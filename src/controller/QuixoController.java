@@ -67,17 +67,7 @@ public class QuixoController extends Controller {
     }
 
     private GameElement analyseAndPlay(Player currentPlayer) {
-        boolean moveOK = false;
-        Scanner scanner = new Scanner(System.in);
-        while (!moveOK) {
-            System.out.print(currentPlayer.getName() + " > ");
-            String move = scanner.nextLine();
-            coorDice = moveToCoordinates(move);
-            moveOK = isPlayable(coorDice);
-            if (!moveOK) {
-                System.out.println("Illegal move ! Please retry");
-            }
-        }
+        coorDice = getUserInput(currentPlayer, " > ", this::isPlayable);
         DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
         ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
         actions.setDoEndOfTurn(true);
@@ -142,24 +132,15 @@ public class QuixoController extends Controller {
     }
 
     public void secondPlayTurn(Player currentPlayer, List<int[]> list, GameElement dice) {
-        boolean moveOK = false;
-        int[] coordinates = null;
         changeColor(false, list);
-        Scanner scanner = new Scanner(System.in);
-        do {
-            System.out.print(currentPlayer.getName() + " where > ");
-            String move = scanner.nextLine();
-            coordinates = moveToCoordinates(move);
+        int[] coordinates = getUserInput(currentPlayer, " where > ", coords -> {
             for (int[] tab : list) {
-                if (Arrays.equals(tab, coordinates)) {
-                    moveOK = true;
+                if (Arrays.equals(tab, coords)) {
+                    return true;
                 }
             }
-            if (moveOK == false) {
-                System.out.println("Illegal move ! Please retry");
-            }
-        } while (moveOK != true);
-        System.out.println("execution pushDice");
+            return false;
+        });
         pushDice((DiceModel) dice, coordinates[0], coordinates[1]);
     }
 
@@ -216,7 +197,25 @@ public class QuixoController extends Controller {
         model.setNextPlayer();
     }
 
-    public void endGame() {
+    private int[] getUserInput(Player currentPlayer, String prompt, InputValidator validator) {
+        Scanner scanner = new Scanner(System.in);
+        int[] coordinates = null;
+        boolean moveOK = false;
 
+        while (!moveOK) {
+            System.out.print(currentPlayer.getName() + prompt);
+            String move = scanner.nextLine();
+            coordinates = moveToCoordinates(move);
+            moveOK = validator.isValid(coordinates);
+            if (!moveOK) {
+                System.out.println("Illegal move ! Please retry");
+            }
+        }
+
+        return coordinates;
+    }
+
+    private interface InputValidator {
+        boolean isValid(int[] coordinates);
     }
 }
