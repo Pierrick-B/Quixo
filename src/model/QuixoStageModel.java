@@ -106,10 +106,10 @@ public class QuixoStageModel  extends GameStageModel {
         }
 
         if ((faceWinner.contains(DiceModel.Face.O)) && (faceWinner.contains(DiceModel.Face.X)))
-            if(model.getIdWinner() == 0)
-                idWinner = 1;
+            if(model.getIdPlayer() == 0)
+                idWinner = 0;
             else
-                idWinner=0;
+                idWinner=1;
 
         if(idWinner != -1){
             System.out.println("The winner is player "+(idWinner+1));

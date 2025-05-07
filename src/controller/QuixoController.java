@@ -43,6 +43,7 @@ public class QuixoController extends Controller {
             endOfTurn();
             update();
             gameStage.computePartyResult();
+
         }
         endGame();
     }
