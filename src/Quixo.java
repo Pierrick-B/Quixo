@@ -5,6 +5,8 @@ import boardifier.control.StageFactory;
 import boardifier.model.Model;
 import controller.QuixoController;
 
+import java.util.Scanner;
+
 public class Quixo {
 
     public static void main(String[] args) {
@@ -12,16 +14,21 @@ public class Quixo {
         Logger.setLevel(Logger.LOGGER_TRACE);
         Logger.setVerbosity(Logger.VERBOSE_HIGH);
 
-        int mode = 0;
-        if (args.length == 1) {
+        int mode = -1;
+        Scanner scanner = new Scanner(System.in);
+        do {
+            System.out.println("Mode de jeu: ");
+            System.out.println("0 - Joueur Vs Joueur");
+            System.out.println("1 - Joueur Vs Bot");
+            System.out.println("2 - Bot Vs Bot");
+            String prompt = scanner.nextLine();
             try {
-                mode = Integer.parseInt(args[0]);
-                if ((mode <0) || (mode>2)) mode = 0;
+                mode = Integer.parseInt(prompt);
+            } catch (NumberFormatException e) {
+                mode = -1;
             }
-            catch(NumberFormatException e) {
-                mode = 0;
-            }
-        }
+        }while (mode==-1 || mode<0 || mode>2);
+        
         Model model = new Model();
         if (mode == 0) {
             model.addHumanPlayer("player1");
