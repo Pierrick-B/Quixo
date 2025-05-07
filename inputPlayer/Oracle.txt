@@ -1,12 +1,29 @@
-J1 : X
-J2 : O
+P1 : X
+P2 : O
 
 phase 1 : analyseAndPlay
 phase 2 : secondPlayTurn
 
+D1 : from upper left to lower right
+D2 : from upper right to lower left
+
 COLUMN
 
-test 1 : J1 win in column E
-test 2 : J1 win in column E, erreur during phase 1
-test 3 : J1 win in column E, erreur during phase 2
-test 4 : J2 win in column D
+test 1 : P1 win in column E
+test 2 : P1 win in column E, erreur during phase 1
+test 3 : P1 win in column E, erreur during phase 2
+test 4 : P2 win in column D
+
+ROW
+
+test 5 : P1 win in row 3
+test 6 : P2 win in row 4
+
+DIAGONAL
+
+test 7 : P1 win in D1
+test 8 : P2 win in D2
+
+WIN AT THE SAME TIME
+
+test 9 : P2 make himself (column E) and P1 win (column D)
