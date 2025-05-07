@@ -82,8 +82,6 @@ public class QuixoStageModel  extends GameStageModel {
                 DiceModel diceCol = (DiceModel) grid.getElement(j, i);
                 listcol.add(diceCol.getFace());
             }
-            System.out.println(checkFace(listrow));
-            System.out.println(checkFace(listcol));
             if (checkFace(listrow)) {
                 faceWinner.add(listrow.get(0));
             }
@@ -98,20 +96,16 @@ public class QuixoStageModel  extends GameStageModel {
         if (checkFace(diagonal2))
             faceWinner.add(diagonal2.get(1));
         System.out.println(faceWinner);
+        System.out.println(model.getIdPlayer());
 
-        if (faceWinner.contains(DiceModel.Face.O) && !faceWinner.contains(DiceModel.Face.X))
-            if(model.getIdPlayer()==1)
+        if(faceWinner.size()==1) {
+            if (faceWinner.contains(DiceModel.Face.O))
                 idWinner = 1;
-            else
-                idWinner=0;
-
-        if (!faceWinner.contains(DiceModel.Face.O) && faceWinner.contains(DiceModel.Face.X))
-            if(model.getIdPlayer() == 0)
+            if (faceWinner.contains(DiceModel.Face.X))
                 idWinner = 0;
-            else
-                idWinner=1;
+        }
 
-        if (faceWinner.contains(DiceModel.Face.O) && faceWinner.contains(DiceModel.Face.X))
+        if ((faceWinner.contains(DiceModel.Face.O)) && (faceWinner.contains(DiceModel.Face.X)))
             if(model.getIdWinner() == 0)
                 idWinner = 1;
             else
