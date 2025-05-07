@@ -2,11 +2,8 @@ package model;
 
 import boardifier.control.ActionFactory;
 import boardifier.control.ActionPlayer;
+import boardifier.model.*;
 import boardifier.model.action.ActionList;
-import boardifier.model.GameStageModel;
-import boardifier.model.Model;
-import boardifier.model.StageElementsFactory;
-import boardifier.model.TextElement;
 
 import java.util.ArrayList;
 
@@ -68,7 +65,7 @@ public class QuixoStageModel  extends GameStageModel {
         int idWinner = -1;
         ArrayList<DiceModel.Face> diagonal1= new ArrayList<>();
         ArrayList<DiceModel.Face> diagonal2 = new ArrayList<>();
-        DiceModel.Face faceWinner = DiceModel.Face.N;
+        ArrayList<DiceModel.Face> faceWinner = new ArrayList<>();
 
         for (int i=0; i<5; i++){
             DiceModel diceD = (DiceModel) grid.getElement(i, i);
@@ -80,30 +77,45 @@ public class QuixoStageModel  extends GameStageModel {
             ArrayList<DiceModel.Face>listcol = new ArrayList<>();
             //row
             for (int j = 0; j<5; j++){
-                DiceModel diceRow = (DiceModel) grid.getElement(j, i);
+                DiceModel diceRow = (DiceModel) grid.getElement(i, j);
                 listrow.add(diceRow.getFace());
                 DiceModel diceCol = (DiceModel) grid.getElement(j, i);
                 listcol.add(diceCol.getFace());
             }
+            System.out.println(checkFace(listrow));
+            System.out.println(checkFace(listcol));
             if (checkFace(listrow)) {
-                faceWinner = listrow.get(0);
+                faceWinner.add(listrow.get(0));
             }
             if (checkFace(listcol)) {
-                faceWinner = listcol.get(0);
+                faceWinner.add(listcol.get(0));
             }
         }
 
         //diagonals
         if (checkFace(diagonal1))
-            faceWinner = diagonal1.get(0);
+            faceWinner.add(diagonal1.get(0));
         if (checkFace(diagonal2))
-            faceWinner = diagonal2.get(1);
+            faceWinner.add(diagonal2.get(1));
         System.out.println(faceWinner);
-        if (faceWinner == DiceModel.Face.O)
-            idWinner = 1;
 
-        if (faceWinner == DiceModel.Face.X)
-            idWinner = 0;
+        if (faceWinner.contains(DiceModel.Face.O) && !faceWinner.contains(DiceModel.Face.X))
+            if(model.getIdPlayer()==1)
+                idWinner = 1;
+            else
+                idWinner=0;
+
+        if (!faceWinner.contains(DiceModel.Face.O) && faceWinner.contains(DiceModel.Face.X))
+            if(model.getIdPlayer() == 0)
+                idWinner = 0;
+            else
+                idWinner=1;
+
+        if (faceWinner.contains(DiceModel.Face.O) && faceWinner.contains(DiceModel.Face.X))
+            if(model.getIdWinner() == 0)
+                idWinner = 1;
+            else
+                idWinner=0;
 
         if(idWinner != -1){
             System.out.println("The winner is player "+(idWinner+1));
