@@ -64,7 +64,7 @@ public class QuixoController extends Controller {
         if (currentPlayer.getType() == Player.HUMAN) {
             dice = analyseAndPlay(currentPlayer);
         } else {
-            QuixoDecider decider = new QuixoDecider(model, this);
+            QuixoDecider decider = new QuixoDecider(model, this,dice);
             ActionPlayer play = new ActionPlayer(model, this, decider, null);
             play.start();
         }
