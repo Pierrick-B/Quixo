@@ -17,10 +17,10 @@ public class Quixo {
         int mode = -1;
         Scanner scanner = new Scanner(System.in);
         do {
-            System.out.println("Mode de jeu: ");
-            System.out.println("0 - Joueur Vs Joueur");
-            System.out.println("1 - Joueur Vs Bot");
-            System.out.println("2 - Bot Vs Bot");
+            System.out.println("Welcome to Quixo ! \nPlease, choose the players : ");
+            System.out.println("0 - Player Vs Player");
+            System.out.println("1 - Player Vs Bot");
+            System.out.println("2 - Bot Vs Bot\nYou can stop the game with the word exit. Enjoy the game ! \n");
             String prompt = scanner.nextLine();
             try {
                 mode = Integer.parseInt(prompt);
