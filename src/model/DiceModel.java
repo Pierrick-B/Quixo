@@ -9,19 +9,30 @@ public class DiceModel extends GameElement {
 
     public static enum Face {N, X, O} ;
     private Face face ;
+    private boolean jouable;
 
     public DiceModel(GameStageModel gameStageModel) {
         super(gameStageModel);
         face = Face.N ;
+        jouable = false;
     }
 
     public DiceModel(int x, int y, GameStageModel gameStageModel) {
         super(x, y, gameStageModel);
         face = Face.N ;
+        jouable = false;
     }
 
     public Face getFace() {
         return face ;
+    }
+
+    public boolean isJouable() {
+        return jouable;
+    }
+
+    public void setJouable(boolean jouable) {
+        this.jouable = jouable;
     }
 
     public void setFace(Face face) {

@@ -22,6 +22,8 @@ import java.util.Scanner;
 public class QuixoController extends Controller {
 
     private int[] coorDice = new int[2];
+    QuixoStageModel gameStage;
+    DiceGrid grid;
 
     public QuixoController(Model model, View view) {
         super(model, view);
@@ -31,22 +33,21 @@ public class QuixoController extends Controller {
     public void stageLoop() {
         update();
         while (!model.isEndStage()) {
+            gameStage = (QuixoStageModel) model.getGameStage();
+            grid = (DiceGrid) gameStage.getGrid();
+
             GameElement dice = playTurn();
-            dice.setVisible(false);
             List<int[]> listPossible = possiblePosition(dice);
             update();
             secondPlayTurn(model.getCurrentPlayer(), listPossible, dice);
             endOfTurn();
             update();
-            QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
             gameStage.computePartyResult();
         }
         endGame();
     }
 
     public boolean isPlayable(int[] coordinates) {
-        QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
-        DiceGrid grid = (DiceGrid) gameStage.getGrid();
         grid.setValidCells();
         return grid.canReachCell(coordinates[0], coordinates[1]);
     }
@@ -65,7 +66,6 @@ public class QuixoController extends Controller {
     }
 
     private GameElement analyseAndPlay(Player currentPlayer) {
-        QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
         boolean moveOK = false;
         Scanner scanner = new Scanner(System.in);
         while (!moveOK) {
@@ -77,12 +77,12 @@ public class QuixoController extends Controller {
                 System.out.println("Illegal move ! Please retry");
             }
         }
-        ContainerElement grid = gameStage.getGrid();
         DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
         ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
         actions.setDoEndOfTurn(true);
         ActionPlayer play = new ActionPlayer(model, this, actions);
         play.start();
+        dice.setVisible(false);
         return dice;
     }
 
@@ -113,6 +113,7 @@ public class QuixoController extends Controller {
 
     public List<int[]> possiblePosition(GameElement d) {
         List<int[]> listPossible = new ArrayList<>();
+
         int x = coorDice[0];
         int y = coorDice[1];
         System.out.println(x + " " + y);
@@ -128,16 +129,21 @@ public class QuixoController extends Controller {
         if (y != 4) {
             listPossible.add(new int[]{x, 4});
         }
-        for (int[] coord : listPossible) {
-            System.out.println("x : " + coord[0] + " ; y : " + coord[1]);
-        }
+        changeColor(true, listPossible);
         return listPossible;
     }
 
+    public void changeColor(boolean bool, List<int[]> list){
+        for (int[] coord : list) {
+            DiceModel dice = (DiceModel) grid.getElement(coord[1], coord[0]);
+            dice.setJouable(bool);
+        }
+    }
+
     public void secondPlayTurn(Player currentPlayer, List<int[]> list, GameElement dice) {
-        QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
         boolean moveOK = false;
         int[] coordinates = null;
+        changeColor(false, list);
         Scanner scanner = new Scanner(System.in);
         do {
             System.out.print(currentPlayer.getName() + " where > ");
@@ -157,7 +163,6 @@ public class QuixoController extends Controller {
     }
 
     public void pushDice(DiceModel dice, int x, int y) {
-        QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
         double videX = (dice.getX()-2)/4 ;
         double videY = (dice.getY()-2)/2 ;
 
@@ -167,25 +172,25 @@ public class QuixoController extends Controller {
 
         if (videX < x) {
             for (int i = (int)videX; i <= x-1; i++) {
-                DiceModel diceBoard = (DiceModel) gameStage.getGrid().getElement(y, i+1) ;
+                DiceModel diceBoard = (DiceModel) grid.getElement(y, i+1) ;
                 listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", y, i)) ;
             }
         }
         else if (videX > x) {
             for (int i = (int)videX; i >= x+1; i--) {
-                DiceModel diceBoard = (DiceModel) gameStage.getGrid().getElement(y, i-1) ;
+                DiceModel diceBoard = (DiceModel) grid.getElement(y, i-1) ;
                 listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", y, i)) ;
             }
         }
         else if (videY < y) {
             for (int i = (int)videY; i <= y-1; i++) {
-                DiceModel diceBoard = (DiceModel) gameStage.getGrid().getElement(i+1, x) ;
+                DiceModel diceBoard = (DiceModel) grid.getElement(i+1, x) ;
                 listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", i, x)) ;
             }
         }
         else if (videY > y) {
             for (int i = (int)videY; i >= y+1; i--) {
-                DiceModel diceBoard = (DiceModel) gameStage.getGrid().getElement(i-1, x) ;
+                DiceModel diceBoard = (DiceModel) grid.getElement(i-1, x) ;
                 listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", i, x)) ;
             }
         }
