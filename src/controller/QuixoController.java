@@ -34,7 +34,9 @@ public class QuixoController extends Controller {
             GameElement dice = playTurn();
             dice.setVisible(false);
             List<int[]> listPossible = possiblePosition(dice);
+            changeColor(true, listPossible);
             update();
+            changeColor(false, listPossible);
             secondPlayTurn(model.getCurrentPlayer(), listPossible, dice);
             endOfTurn();
             update();
@@ -113,6 +115,7 @@ public class QuixoController extends Controller {
 
     public List<int[]> possiblePosition(GameElement d) {
         List<int[]> listPossible = new ArrayList<>();
+
         int x = coorDice[0];
         int y = coorDice[1];
         System.out.println(x + " " + y);
@@ -128,10 +131,16 @@ public class QuixoController extends Controller {
         if (y != 4) {
             listPossible.add(new int[]{x, 4});
         }
-        for (int[] coord : listPossible) {
-            System.out.println("x : " + coord[0] + " ; y : " + coord[1]);
-        }
         return listPossible;
+    }
+
+    public void changeColor(boolean bool, List<int[]> list){
+        QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
+        ContainerElement grid = gameStage.getGrid();
+        for (int[] coord : list) {
+            DiceModel dice = (DiceModel) grid.getElement(coord[1], coord[0]);
+            dice.setJouable(bool);
+        }
     }
 
     public void secondPlayTurn(Player currentPlayer, List<int[]> list, GameElement dice) {
