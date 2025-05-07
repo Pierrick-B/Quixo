@@ -4,8 +4,9 @@ import boardifier.view.View;
 import boardifier.control.StageFactory;
 import boardifier.model.Model;
 import controller.QuixoController;
+import util.ConsoleManager;
 
-import java.util.Scanner;
+import java.io.IOException;
 
 public class Quixo {
 
@@ -15,19 +16,22 @@ public class Quixo {
         Logger.setVerbosity(Logger.VERBOSE_HIGH);
 
         int mode = -1;
-        Scanner scanner = new Scanner(System.in);
-        do {
-            System.out.println("Welcome to Quixo ! \nPlease, choose the players : ");
-            System.out.println("0 - Player Vs Player");
-            System.out.println("1 - Player Vs Bot");
-            System.out.println("2 - Bot Vs Bot\nYou can stop the game with the word exit. Enjoy the game ! \n");
-            String prompt = scanner.nextLine();
-            try {
-                mode = Integer.parseInt(prompt);
-            } catch (NumberFormatException e) {
-                mode = -1;
-            }
-        }while (mode==-1 || mode<0 || mode>2);
+         do {
+             try {
+                System.out.println("Welcome to Quixo ! \nPlease, choose the players : ");
+                System.out.println("0 - Player Vs Player");
+                System.out.println("1 - Player Vs Bot");
+                System.out.println("2 - Bot Vs Bot\nYou can stop the game with the word exit. Enjoy the game ! \n");
+                String prompt = ConsoleManager.consoleIn.readLine();
+                try {
+                    mode = Integer.parseInt(prompt);
+                } catch (NumberFormatException e) {
+                    mode = -1;
+                }
+             } catch (IOException e) {
+                 System.out.println("An error occurred while reading input. Please try again.");
+             }
+        } while (mode==-1 || mode<0 || mode>2);
         
         Model model = new Model();
         if (mode == 0) {

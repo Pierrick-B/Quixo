@@ -10,6 +10,7 @@ import boardifier.view.View;
 import model.DiceGrid;
 import model.DiceModel;
 import model.QuixoStageModel;
+import util.ConsoleManager;
 
 import java.io.IOException;
 import java.sql.Array;
@@ -17,7 +18,6 @@ import java.sql.SQLOutput;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Scanner;
 
 public class QuixoController extends Controller {
 
@@ -204,23 +204,26 @@ public class QuixoController extends Controller {
     }
 
     private int[] getUserInput(Player currentPlayer, String prompt, InputValidator validator) {
-        Scanner scanner = new Scanner(System.in);
         int[] coordinates = null;
         boolean moveOK = false;
 
         while (!moveOK) {
-            System.out.print(currentPlayer.getName() + prompt);
-            String move = scanner.nextLine();
-            if(move.equals("exit")) {
-                this.isExit = true;
-                model.stopStage();
-                endOfTurn();
-                return  coordinates = null;
-            } else{
-                coordinates = moveToCoordinates(move);
-                moveOK = validator.isValid(coordinates);
-                if (!moveOK)
-                    System.out.println("Illegal move ! Please retry");
+            try {
+                System.out.print(currentPlayer.getName() + prompt);
+                String move = ConsoleManager.consoleIn.readLine();
+                if(move.equals("exit")) {
+                    this.isExit = true;
+                    model.stopStage();
+                    endOfTurn();
+                    return  coordinates = null;
+                } else{
+                    coordinates = moveToCoordinates(move);
+                    moveOK = validator.isValid(coordinates);
+                    if (!moveOK)
+                        System.out.println("Illegal move ! Please retry");
+                }
+            } catch (IOException e) {
+                System.out.println("An error occurred while reading input. Please try again.");
             }
         }
 
