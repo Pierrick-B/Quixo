@@ -24,6 +24,7 @@ public class QuixoController extends Controller {
     private int[] coorDice = new int[2];
     QuixoStageModel gameStage;
     DiceGrid grid;
+    private boolean isExit=false;
 
     public QuixoController(Model model, View view) {
         super(model, view);
@@ -37,12 +38,14 @@ public class QuixoController extends Controller {
             grid = (DiceGrid) gameStage.getGrid();
 
             GameElement dice = playTurn();
-            List<int[]> listPossible = possiblePosition(dice);
-            update();
-            secondPlayTurn(model.getCurrentPlayer(), listPossible, dice);
-            endOfTurn();
-            update();
-            gameStage.computePartyResult();
+            if(this.isExit == false) {
+                List<int[]> listPossible = possiblePosition(dice);
+                update();
+                secondPlayTurn(model.getCurrentPlayer(), listPossible, dice);
+                endOfTurn();
+                update();
+                gameStage.computePartyResult();
+            }
 
         }
         endGame();
@@ -68,12 +71,15 @@ public class QuixoController extends Controller {
 
     private GameElement analyseAndPlay(Player currentPlayer) {
         coorDice = getUserInput(currentPlayer, " > ", this::isPlayable);
+        if(coorDice == null)
+            return null;
         DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
         ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
         actions.setDoEndOfTurn(true);
         ActionPlayer play = new ActionPlayer(model, this, actions);
         play.start();
         dice.setVisible(false);
+
         return dice;
     }
 
@@ -205,10 +211,16 @@ public class QuixoController extends Controller {
         while (!moveOK) {
             System.out.print(currentPlayer.getName() + prompt);
             String move = scanner.nextLine();
-            coordinates = moveToCoordinates(move);
-            moveOK = validator.isValid(coordinates);
-            if (!moveOK) {
-                System.out.println("Illegal move ! Please retry");
+            if(move.equals("exit")) {
+                this.isExit = true;
+                model.stopStage();
+                endOfTurn();
+                return  coordinates = null;
+            } else{
+                coordinates = moveToCoordinates(move);
+                moveOK = validator.isValid(coordinates);
+                if (!moveOK)
+                    System.out.println("Illegal move ! Please retry");
             }
         }
 
