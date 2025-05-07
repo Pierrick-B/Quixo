@@ -37,11 +37,8 @@ public class QuixoController extends Controller {
             grid = (DiceGrid) gameStage.getGrid();
 
             GameElement dice = playTurn();
-            dice.setVisible(false);
             List<int[]> listPossible = possiblePosition(dice);
-            changeColor(true, listPossible);
             update();
-            changeColor(false, listPossible);
             secondPlayTurn(model.getCurrentPlayer(), listPossible, dice);
             endOfTurn();
             update();
@@ -85,6 +82,7 @@ public class QuixoController extends Controller {
         actions.setDoEndOfTurn(true);
         ActionPlayer play = new ActionPlayer(model, this, actions);
         play.start();
+        dice.setVisible(false);
         return dice;
     }
 
@@ -131,6 +129,7 @@ public class QuixoController extends Controller {
         if (y != 4) {
             listPossible.add(new int[]{x, 4});
         }
+        changeColor(true, listPossible);
         return listPossible;
     }
 
@@ -144,6 +143,7 @@ public class QuixoController extends Controller {
     public void secondPlayTurn(Player currentPlayer, List<int[]> list, GameElement dice) {
         boolean moveOK = false;
         int[] coordinates = null;
+        changeColor(false, list);
         Scanner scanner = new Scanner(System.in);
         do {
             System.out.print(currentPlayer.getName() + " where > ");

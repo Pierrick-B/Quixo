@@ -16,11 +16,11 @@ public class DiceLook extends ElementLook {
 
         if (dice.isJouable()) {
             if (dice.getFace() == DiceModel.Face.N) {
-                shape[0][0] = ConsoleColor.WHITE + ConsoleColor.GREEN_BACKGROUND + " " + ConsoleColor.RESET;
+                shape[0][0] = ConsoleColor.BLACK + ConsoleColor.GREEN_BACKGROUND + " " + ConsoleColor.RESET;
             }else if (dice.getFace() == DiceModel.Face.O) {
-                shape[0][0] = ConsoleColor.WHITE + ConsoleColor.GREEN_BACKGROUND + "O" + ConsoleColor.RESET;
+                shape[0][0] = ConsoleColor.BLACK + ConsoleColor.GREEN_BACKGROUND + "O" + ConsoleColor.RESET;
             }else if (dice.getFace() == DiceModel.Face.X) {
-                shape[0][0] = ConsoleColor.WHITE + ConsoleColor.GREEN_BACKGROUND + "X" + ConsoleColor.RESET;
+                shape[0][0] = ConsoleColor.BLACK + ConsoleColor.GREEN_BACKGROUND + "X" + ConsoleColor.RESET;
             }
         }else{
             if (dice.getFace() == DiceModel.Face.N) {
