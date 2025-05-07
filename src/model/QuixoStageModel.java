@@ -70,7 +70,7 @@ public class QuixoStageModel  extends GameStageModel {
         for (int i=0; i<5; i++){
             DiceModel diceD = (DiceModel) grid.getElement(i, i);
             diagonal1.add(diceD.getFace());
-            DiceModel diceD2 = (DiceModel) grid.getElement(4-i, 4-i);
+            DiceModel diceD2 = (DiceModel) grid.getElement(i, 4-i);
             diagonal2.add(diceD2.getFace());
 
             ArrayList<DiceModel.Face> listrow = new ArrayList<>();
