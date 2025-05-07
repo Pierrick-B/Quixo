@@ -3,10 +3,7 @@ package controller;
 import boardifier.control.ActionFactory;
 import boardifier.control.ActionPlayer;
 import boardifier.control.Controller;
-import boardifier.model.GameElement;
-import boardifier.model.GameStageModel;
-import boardifier.model.Model;
-import boardifier.model.Player;
+import boardifier.model.*;
 import boardifier.model.action.ActionList;
 import boardifier.model.action.GameAction;
 import boardifier.view.View;
@@ -23,6 +20,8 @@ import java.util.List;
 import java.util.Scanner;
 
 public class QuixoController extends Controller {
+
+    private int[] coorDice = new int[2];
 
     public QuixoController(Model model, View view) {
         super(model, view);
@@ -68,19 +67,19 @@ public class QuixoController extends Controller {
     private GameElement analyseAndPlay(Player currentPlayer) {
         QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
         boolean moveOK = false;
-        int[] coordinates = null;
         Scanner scanner = new Scanner(System.in);
         while (!moveOK) {
             System.out.print(currentPlayer.getName() + " > ");
             String move = scanner.nextLine();
-            coordinates = moveToCoordinates(move);
-            moveOK = isPlayable(coordinates);
+            coorDice = moveToCoordinates(move);
+            moveOK = isPlayable(coorDice);
             if (!moveOK) {
                 System.out.println("Illegal move ! Please retry");
             }
         }
-        GameElement dice = gameStage.getGrid().getElement(coordinates[1], coordinates[0]);
-        ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coordinates[1], coordinates[0]);
+        ContainerElement grid = gameStage.getGrid();
+        DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
+        ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
         actions.setDoEndOfTurn(true);
         ActionPlayer play = new ActionPlayer(model, this, actions);
         play.start();
@@ -114,8 +113,8 @@ public class QuixoController extends Controller {
 
     public List<int[]> possiblePosition(GameElement d) {
         List<int[]> listPossible = new ArrayList<>();
-        int x = (int) d.getX() / 4;
-        int y = (int) (d.getY() - 1) / 2;
+        int x = coorDice[0];
+        int y = coorDice[1];
         System.out.println(x + " " + y);
         if (x != 0) {
             listPossible.add(new int[]{0, y});
@@ -153,7 +152,6 @@ public class QuixoController extends Controller {
                 System.out.println("Illegal move ! Please retry");
             }
         } while (moveOK != true);
-        // DiceModel dice = (DiceModel) gameStage.getGrid().getElement(coordinates[1], coordinates[0]);
         System.out.println("execution pushDice");
         pushDice((DiceModel) dice, coordinates[0], coordinates[1]);
     }
