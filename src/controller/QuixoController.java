@@ -28,6 +28,10 @@ public class QuixoController extends Controller {
         super(model, view);
     }
 
+    public Model getModel(){
+        return model;
+    }
+
     @Override
     public void stageLoop() {
         update();
@@ -37,7 +41,7 @@ public class QuixoController extends Controller {
 
             GameElement dice = playTurn();
             if(this.isExit == false) {
-                List<int[]> listPossible = possiblePosition(dice);
+                List<int[]> listPossible = grid.possiblePosition(dice,coorDice);
                 update();
                 secondPlayTurn(model.getCurrentPlayer(), listPossible, dice);
                 endOfTurn();
@@ -106,37 +110,9 @@ public class QuixoController extends Controller {
         return coordinates;
     }
 
-    public List<int[]> possiblePosition(GameElement d) {
-        List<int[]> listPossible = new ArrayList<>();
-
-        int x = coorDice[0];
-        int y = coorDice[1];
-        System.out.println(x + " " + y);
-        if (x != 0) {
-            listPossible.add(new int[]{0, y});
-        }
-        if (x != 4) {
-            listPossible.add(new int[]{4, y});
-        }
-        if (y != 0) {
-            listPossible.add(new int[]{x, 0});
-        }
-        if (y != 4) {
-            listPossible.add(new int[]{x, 4});
-        }
-        changeColor(true, listPossible);
-        return listPossible;
-    }
-
-    public void changeColor(boolean bool, List<int[]> list){
-        for (int[] coord : list) {
-            DiceModel dice = (DiceModel) grid.getElement(coord[1], coord[0]);
-            dice.setJouable(bool);
-        }
-    }
 
     public void secondPlayTurn(Player currentPlayer, List<int[]> list, GameElement dice) {
-        changeColor(false, list);
+        grid.changeColor(false, list);
         int[] coordinates = getUserInput(currentPlayer, " where > ", coords -> {
             for (int[] tab : list) {
                 if (Arrays.equals(tab, coords)) {
@@ -145,57 +121,9 @@ public class QuixoController extends Controller {
             }
             return false;
         });
-        pushDice((DiceModel) dice, coordinates[0], coordinates[1]);
+        grid.pushDice((DiceModel) dice, coordinates[0], coordinates[1],this);
     }
 
-    public void pushDice(DiceModel dice, int x, int y) {
-        double videX = (dice.getX()-2)/4 ;
-        double videY = (dice.getY()-2)/2 ;
-
-        
-
-        ActionList listeActions = new ActionList() ;
-
-        if (videX < x) {
-            for (int i = (int)videX; i <= x-1; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(y, i+1) ;
-                listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", y, i)) ;
-            }
-        }
-        else if (videX > x) {
-            for (int i = (int)videX; i >= x+1; i--) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(y, i-1) ;
-                listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", y, i)) ;
-            }
-        }
-        else if (videY < y) {
-            for (int i = (int)videY; i <= y-1; i++) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(i+1, x) ;
-                listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", i, x)) ;
-            }
-        }
-        else if (videY > y) {
-            for (int i = (int)videY; i >= y+1; i--) {
-                DiceModel diceBoard = (DiceModel) grid.getElement(i-1, x) ;
-                listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, "dicegrid", i, x)) ;
-            }
-        }
-        else {System.out.println("probleme");}
-
-        System.out.println(model.getIdPlayer());
-
-        if (model.getIdPlayer() == DiceModel.O_DICE)
-            dice.setFace(DiceModel.Face.O) ;
-        else if (model.getIdPlayer() == DiceModel.X_DICE)
-            dice.setFace(DiceModel.Face.X) ;
-
-        listeActions.addAll(ActionFactory.generatePutInContainer(model, dice, "dicegrid", y, x)) ;
-
-        ActionPlayer actionPlayer = new ActionPlayer(model, this, listeActions) ;
-
-        
-        actionPlayer.start() ;
-    }
 
     public void endOfTurn() {
         model.setNextPlayer();
