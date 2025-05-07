@@ -213,7 +213,6 @@ public class QuixoController extends Controller {
             String move = scanner.nextLine();
             if(move.equals("exit")) {
                 this.isExit = true;
-                endGame();
                 model.stopStage();
                 endOfTurn();
                 return  coordinates = null;
