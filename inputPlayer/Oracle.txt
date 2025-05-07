@@ -10,8 +10,8 @@ D2 : from upper right to lower left
 COLUMN
 
 test 1 : P1 win in column E
-test 2 : P1 win in column E, erreur during phase 1
-test 3 : P1 win in column E, erreur during phase 2
+test 2 : P1 win in column E, error during phase 1
+test 3 : P1 win in column E, error during phase 2
 test 4 : P2 win in column D
 
 ROW
