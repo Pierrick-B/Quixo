@@ -1,7 +1,6 @@
 package controller;
 
 import boardifier.control.ActionFactory;
-import boardifier.control.ActionPlayer;
 import boardifier.model.GameElement;
 import boardifier.model.Model;
 import boardifier.model.action.ActionList;
@@ -39,21 +38,16 @@ public class QuixoDecider extends Decider {
         DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
 
         ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
-        actions.setDoEndOfTurn(true);
-        ActionPlayer play = new ActionPlayer(model, control, actions);
-        play.start();
 
         // phase 2
         List<int[]> validPositions = grid.possiblePosition(dice, coorDice, false);
         int random2 = loto.nextInt(validPositions.size());
         int[] coordDest = validPositions.get(random2);
+
+        ActionList pushActions = grid.createPushDiceActions(dice, coordDest[0], coordDest[1], (QuixoController) control);
         System.out.println("Bot prend le dé en [" + coorDice[0] + "," + coorDice[1] +
                 "] et le déplace en [" + coordDest[0] + "," + coordDest[1] + "]");
-
-        grid.pushDice((DiceModel) dice, coordDest[0], coordDest[1],(QuixoController) control);
-
-//        ActionList pushActions = grid.createPushDiceActions(dice, coordDest[0], coordDest[1], (QuixoController) control);
-//        actions.addAll(pushActions);
+        actions.addAll(pushActions);
 
         return actions;
     }

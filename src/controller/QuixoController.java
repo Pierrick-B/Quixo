@@ -69,10 +69,9 @@ public class QuixoController extends Controller {
         }
         else {
             QuixoDecider decider = new QuixoDecider(model, this);
-            decider.decide();
-            /*ActionList actions = decider.decide();
+            ActionList actions = decider.decide();
             ActionPlayer play = new ActionPlayer(model, this, actions);
-            play.start();*/
+            play.start();
         }
     }
 
