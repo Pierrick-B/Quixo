@@ -1,0 +1,30 @@
+
+l
+java:S1192¤"IDefine a constant instead of duplicating this literal "dicegrid" 5 times.(Û¡İøÿÿÿÿ8Ïç†Öê2
+L
+java:S1121Ú".Extract the assignment out of this expression.(²áÂì8Ïç†Öê2
+l
+java:S2259–"IA "NullPointerException" could be thrown; "coordinates" is nullable here.(¼âÕ×øÿÿÿÿ8ìç†Öê2
+H
+java:S1905&"+Remove this unnecessary cast to "DiceGrid".(ŞÊŞ±8ïç†Öê2
+D
+java:S1125)"'Remove the unnecessary boolean literal.(»İŸ’8ïç†Öê2
+J
+java:S1172o"(Remove this unused method parameter "d".(ò£ŠÈüÿÿÿÿ8òç†Öê2
+L	java:S106t"+Replace this use of System.out by a logger.(›Á¹ùÿÿÿÿ8òç†Öê2
+M	java:S106¹"+Replace this use of System.out by a logger.(« Ãîıÿÿÿÿ8ôç†Öê2
+M	java:S106»"+Replace this use of System.out by a logger.(´šÈıÿÿÿÿ8õç†Öê2
+]
+java:S1161Ê":Add the "@Override" annotation above this method signature(–Ñ•ûÿÿÿÿ8õç†Öê2
+]
+java:S1854Ú"?Remove this useless assignment to local variable "coordinates".(²áÂì8õç†Öê2
+H	java:S106Ô"+Replace this use of System.out by a logger.(°¹¿¬8÷ç†Öê2
+M	java:S106ß"+Replace this use of System.out by a logger.(Ì¿ÙËüÿÿÿÿ8÷ç†Öê2
+a
+java:S1128"?Remove this unused import 'boardifier.model.action.GameAction'.(“ÊÑşÿÿÿÿÿ8÷ç†Öê2
+R
+java:S1128"0Remove this unused import 'java.io.IOException'.(ªº»Úıÿÿÿÿ8÷ç†Öê2
+H
+java:S1128"+Remove this unused import 'java.sql.Array'.(Õø‹ù8÷ç†Öê2
+Q
+java:S1128"/Remove this unused import 'java.sql.SQLOutput'.(ê¤òÃùÿÿÿÿ8øç†Öê2
