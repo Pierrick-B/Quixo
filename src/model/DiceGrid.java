@@ -91,25 +91,26 @@ public class DiceGrid extends ContainerElement{
             System.out.println("Enter case videX < x");
             for (int i = (int) videX; i <= x - 1; i++) {
                 DiceModel diceBoard = (DiceModel) getElement(y, i + 1);
-                listeActions.addAll(ActionFactory.generatePutInContainer(controller.getModel(), diceBoard, "dicegrid", y, i));
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, y, i)) ;
             }
         } else if (videX > x) {
             System.out.println("Enter case videX > x");
             for (int i = (int) videX; i >= x + 1; i--) {
                 DiceModel diceBoard = (DiceModel) getElement(y, i - 1);
-                listeActions.addAll(ActionFactory.generatePutInContainer(controller.getModel(), diceBoard, "dicegrid", y, i));
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, y, i)) ;
             }
         } else if (videY < y) {
             System.out.println("Enter case videY < y");
             for (int i = (int) videY; i <= y - 1; i++) {
                 DiceModel diceBoard = (DiceModel) getElement(i + 1, x);
-                listeActions.addAll(ActionFactory.generatePutInContainer(controller.getModel(), diceBoard, "dicegrid", i, x));
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, i, x)) ;
             }
         } else if (videY > y) {
+
             System.out.println("Enter case videY > y");
             for (int i = (int) videY; i >= y + 1; i--) {
                 DiceModel diceBoard = (DiceModel) getElement(i - 1, x);
-                listeActions.addAll(ActionFactory.generatePutInContainer(controller.getModel(), diceBoard, "dicegrid", i, x));
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, i, x)) ;
             }
         } else {
             System.out.println("probleme");

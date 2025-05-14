@@ -11,6 +11,7 @@ import model.DiceModel;
 import model.QuixoStageModel;
 
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Random;
@@ -40,9 +41,18 @@ public class QuixoDecider extends Decider {
         ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
 
         // phase 2
-        List<int[]> validPositions = grid.possiblePosition(dice, coorDice, false);
-        int random2 = loto.nextInt(validPositions.size());
-        int[] coordDest = validPositions.get(random2);
+        List<int[]> allValidPositions = grid.possiblePosition(dice, coorDice, false);
+/*
+        List<int[]> validPositions = filterVerticalUpMoves(allValidPositions, coorDice);
+*/
+
+        // Filtre temporaire
+        /*if (validPositions.isEmpty()) {
+            validPositions = allValidPositions;
+        }*/
+
+        int random2 = loto.nextInt(allValidPositions.size());
+        int[] coordDest = allValidPositions.get(random2);
 
         ActionList pushActions = grid.createPushDiceActions(dice, coordDest[0], coordDest[1], (QuixoController) control);
         System.out.println("Bot prend le dé en [" + coorDice[0] + "," + coorDice[1] +
@@ -51,4 +61,16 @@ public class QuixoDecider extends Decider {
 
         return actions;
     }
+
+    /*private List<int[]> filterVerticalUpMoves(List<int[]> positions, int[] origCoord) {
+        List<int[]> filteredPositions = new ArrayList<>();
+
+        for (int[] pos : positions) {
+            if (!(pos[0] == origCoord[0] && pos[1] < origCoord[1])) {
+                filteredPositions.add(pos);
+            }
+        }
+
+        return filteredPositions;
+    }*/
 }
