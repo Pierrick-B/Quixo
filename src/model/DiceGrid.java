@@ -81,34 +81,27 @@ public class DiceGrid extends ContainerElement{
         }
     }
 
-    public ActionList createPushDiceActions(DiceModel dice, int x, int y, QuixoController controller) {
-        double videX = (dice.getX() - 2) / 4;
-        double videY = (dice.getY() - 2) / 2;
+    public ActionList createPushDiceActions(DiceModel dice, int videX, int videY, int x, int y, QuixoController controller) {
 
         ActionList listeActions = new ActionList();
 
         if (videX < x) {
-            System.out.println("Enter case videX < x");
-            for (int i = (int) videX; i <= x - 1; i++) {
+            for (int i = videX; i <= x - 1; i++) {
                 DiceModel diceBoard = (DiceModel) getElement(y, i + 1);
                 listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, y, i)) ;
             }
         } else if (videX > x) {
-            System.out.println("Enter case videX > x");
-            for (int i = (int) videX; i >= x + 1; i--) {
+            for (int i = videX; i >= x + 1; i--) {
                 DiceModel diceBoard = (DiceModel) getElement(y, i - 1);
                 listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, y, i)) ;
             }
         } else if (videY < y) {
-            System.out.println("Enter case videY < y");
-            for (int i = (int) videY; i <= y - 1; i++) {
+            for (int i = videY; i <= y - 1; i++) {
                 DiceModel diceBoard = (DiceModel) getElement(i + 1, x);
                 listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, i, x)) ;
             }
         } else if (videY > y) {
-
-            System.out.println("Enter case videY > y");
-            for (int i = (int) videY; i >= y + 1; i--) {
+            for (int i = videY; i >= y + 1; i--) {
                 DiceModel diceBoard = (DiceModel) getElement(i - 1, x);
                 listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, i, x)) ;
             }
@@ -127,8 +120,8 @@ public class DiceGrid extends ContainerElement{
         return listeActions;
     }
 
-    public void pushDice(DiceModel dice, int x, int y, QuixoController controller) {
-        ActionList actions = createPushDiceActions(dice, x, y, controller);
+    public void pushDice(DiceModel dice, int x0, int y0, int x, int y, QuixoController controller) {
+        ActionList actions = createPushDiceActions(dice, x0, y0, x, y, controller);
         ActionPlayer actionPlayer = new ActionPlayer(controller.getModel(), controller, actions);
         actions.setDoEndOfTurn(true);
         actionPlayer.start();

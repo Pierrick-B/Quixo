@@ -37,7 +37,7 @@ public class QuixoController extends Controller {
         update();
         while (!model.isEndStage()) {
             gameStage = (QuixoStageModel) model.getGameStage();
-            grid = (DiceGrid) gameStage.getGrid();
+            grid = gameStage.getGrid();
 
             playTurn();
 
@@ -124,7 +124,7 @@ public class QuixoController extends Controller {
             }
             return false;
         });
-        grid.pushDice((DiceModel) dice, coordinates[0], coordinates[1],this);
+        grid.pushDice((DiceModel) dice, coorDice[0], coorDice[1], coordinates[0], coordinates[1],this);
     }
 
 
