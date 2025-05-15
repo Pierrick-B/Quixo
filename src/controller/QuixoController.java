@@ -39,36 +39,40 @@ public class QuixoController extends Controller {
             gameStage = (QuixoStageModel) model.getGameStage();
             grid = (DiceGrid) gameStage.getGrid();
 
-            GameElement dice = playTurn();
-            if(this.isExit == false) {
-                List<int[]> listPossible = grid.possiblePosition(dice,coorDice);
-                update();
-                secondPlayTurn(model.getCurrentPlayer(), listPossible, dice);
+            playTurn();
+
+            if (!this.isExit) {
                 endOfTurn();
                 update();
                 gameStage.computePartyResult();
             }
-
         }
         endGame();
     }
+
 
     public boolean isPlayable(int[] coordinates) {
         grid.setValidCells();
         return grid.canReachCell(coordinates[0], coordinates[1]);
     }
 
-    private GameElement playTurn() {
+    private void playTurn() {
         Player currentPlayer = model.getCurrentPlayer();
-        GameElement dice = null;
+
         if (currentPlayer.getType() == Player.HUMAN) {
-            dice = analyseAndPlay(currentPlayer);
-        } else {
-            QuixoDecider decider = new QuixoDecider(model, this,dice);
-            ActionPlayer play = new ActionPlayer(model, this, decider, null);
+            GameElement dice = analyseAndPlay(currentPlayer);
+            if (!this.isExit) {
+                List<int[]> listPossible = grid.possiblePosition(dice, coorDice, true);
+                update();
+                secondPlayTurn(currentPlayer, listPossible, dice);
+            }
+        }
+        else {
+            QuixoDecider decider = new QuixoDecider(model, this);
+            ActionList actions = decider.decide();
+            ActionPlayer play = new ActionPlayer(model, this, actions);
             play.start();
         }
-        return dice;
     }
 
     private GameElement analyseAndPlay(Player currentPlayer) {
@@ -77,7 +81,6 @@ public class QuixoController extends Controller {
             return null;
         DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
         ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
-        actions.setDoEndOfTurn(true);
         ActionPlayer play = new ActionPlayer(model, this, actions);
         play.start();
         dice.setVisible(false);
@@ -141,8 +144,8 @@ public class QuixoController extends Controller {
                     this.isExit = true;
                     model.stopStage();
                     endOfTurn();
-                    return  coordinates = null;
-                } else{
+                    return coordinates = null;
+                } else {
                     coordinates = moveToCoordinates(move);
                     moveOK = validator.isValid(coordinates);
                     if (!moveOK)

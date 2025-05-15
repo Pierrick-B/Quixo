@@ -1,74 +1,76 @@
 package controller;
 
 import boardifier.control.ActionFactory;
-import boardifier.control.ActionPlayer;
-import boardifier.control.Controller;
-import boardifier.control.Decider;
 import boardifier.model.GameElement;
 import boardifier.model.Model;
 import boardifier.model.action.ActionList;
+import boardifier.control.Controller;
+import boardifier.control.Decider;
 import model.DiceGrid;
 import model.DiceModel;
 import model.QuixoStageModel;
 
-import java.awt.*;
+import java.awt.Point;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Random;
 
 public class QuixoDecider extends Decider {
 
-    QuixoStageModel gameStage;
-    DiceGrid grid;
-    GameElement dice;
-
+    private QuixoStageModel gameStage;
+    private DiceGrid grid;
     private static final Random loto = new Random(Calendar.getInstance().getTimeInMillis());
 
-    public QuixoDecider(Model model, Controller control, GameElement dice) {
+    public QuixoDecider(Model model, Controller control) {
         super(model, control);
-        this.dice=dice;
-    }
-
-    public Model getModel(){
-        return model;
     }
 
     @Override
     public ActionList decide() {
-
-        QuixoStageModel stage=(QuixoStageModel) model.getGameStage();
-
-        // take the face the computer play with
-        DiceModel.Face face= DiceModel.Face.X;
-        if (model.getIdPlayer()==1){
-            face= DiceModel.Face.O;
-        }
-
         gameStage = (QuixoStageModel) model.getGameStage();
         grid = (DiceGrid) gameStage.getGrid();
 
         // phase 1
-        List<Point> validCells=stage.getGrid().computeValidCells();
-
-        // choix d'un id random des dés valides et coordonnées de celui ci
+        List<Point> validCells = grid.computeValidCells();
         int random1 = loto.nextInt(validCells.size());
-        int[] coorDice ={validCells.get(random1).x,validCells.get(random1).y};
-        dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
+        int[] coorDice = {validCells.get(random1).x, validCells.get(random1).y};
+
+        DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
+
         ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
-        actions.setDoEndOfTurn(true);
-        dice.setVisible(false);
 
         // phase 2
-        List<int[]> validCells2=grid.possiblePosition(dice, coorDice);
+        List<int[]> allValidPositions = grid.possiblePosition(dice, coorDice, false);
+/*
+        List<int[]> validPositions = filterVerticalUpMoves(allValidPositions, coorDice);
+*/
 
-        grid.changeColor(true,validCells2);
+        // Filtre temporaire
+        /*if (validPositions.isEmpty()) {
+            validPositions = allValidPositions;
+        }*/
 
-        // choix d'un id random des dés valides et coordonnées de celui ci
-        int random2 = loto.nextInt(validCells2.size());
-        int[] coordDice2={validCells2.get(random2)[0],validCells2.get(random2)[1]};
+        int random2 = loto.nextInt(allValidPositions.size());
+        int[] coordDest = allValidPositions.get(random2);
 
-        grid.pushDice((DiceModel) dice, coordDice2[0],coordDice2[1], (QuixoController) control);
+        ActionList pushActions = grid.createPushDiceActions(dice, coordDest[0], coordDest[1], (QuixoController) control);
+        System.out.println("Bot prend le dé en [" + coorDice[0] + "," + coorDice[1] +
+                "] et le déplace en [" + coordDest[0] + "," + coordDest[1] + "]");
+        actions.addAll(pushActions);
 
-        return null;
+        return actions;
     }
+
+    /*private List<int[]> filterVerticalUpMoves(List<int[]> positions, int[] origCoord) {
+        List<int[]> filteredPositions = new ArrayList<>();
+
+        for (int[] pos : positions) {
+            if (!(pos[0] == origCoord[0] && pos[1] < origCoord[1])) {
+                filteredPositions.add(pos);
+            }
+        }
+
+        return filteredPositions;
+    }*/
 }
