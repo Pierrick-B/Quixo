@@ -35,11 +35,11 @@ public class Quixo {
 
         int[] botMode=new int[mode];
 
-        for (int i = 0; i < mode; i++) {
+        for (int i = 0; i < botMode.length; i++) {
             botMode[i] = -1 ;
             do {
                 try {
-                    System.out.println("Please choose the bot "+ (i+1) +" : ");
+                    System.out.println("Please choose the bot "+ (i+1) +" mode : ");
                     System.out.println("0 - Bot 1");
                     System.out.println("1 - Bot 2");
                     String prompt = ConsoleManager.consoleIn.readLine();
@@ -52,6 +52,30 @@ public class Quixo {
                     System.out.println("An error occurred while reading input. Please try again.");
                 }
             }while(botMode[i] > 1 || botMode[i] < 0);
+        }
+
+        String[] playerName=new String[2-mode];
+
+        for (int i = 0; i < playerName.length; i++) {
+            playerName[i] = "" ;
+            boolean sameName;
+            do {
+                sameName=false;
+                try {
+                    System.out.println("Please choose the player "+ (i+1) +" name : ");
+                    playerName[i] = ConsoleManager.consoleIn.readLine();
+                    if(i==1 && playerName[1].equals(playerName[0])) {
+                        System.out.println("Choose a different name");
+                        sameName=true;
+                    }
+                } catch (IOException e) {
+                    System.out.println("An error occurred while reading input. Please try again.");
+                }
+            }while(playerName[i].equals("") || sameName);
+        }
+
+        for(int i=0;i<playerName.length;i++) {
+            System.out.print(playerName[i]+" ");
         }
 
         Model model = new Model();
