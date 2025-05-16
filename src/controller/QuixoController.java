@@ -5,7 +5,6 @@ import boardifier.control.ActionPlayer;
 import boardifier.control.Controller;
 import boardifier.model.*;
 import boardifier.model.action.ActionList;
-import boardifier.model.action.GameAction;
 import boardifier.view.View;
 import model.DiceGrid;
 import model.DiceModel;
@@ -13,7 +12,6 @@ import model.QuixoStageModel;
 import util.ConsoleManager;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -68,7 +66,7 @@ public class QuixoController extends Controller {
             }
         }
         else {
-            QuixoDecider decider = new QuixoDecider(model, this);
+            QuixoDecider1 decider = new QuixoDecider1(model, this);
             ActionList actions = decider.decide();
             ActionPlayer play = new ActionPlayer(model, this, actions);
             play.start();
