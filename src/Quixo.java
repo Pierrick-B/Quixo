@@ -74,10 +74,6 @@ public class Quixo {
             }while(playerName[i].equals("") || sameName);
         }
 
-        for(int i=0;i<playerName.length;i++) {
-            System.out.print(playerName[i]+" ");
-        }
-
         Model model = new Model();
         if (mode == 0) {
             model.addHumanPlayer("player1");
