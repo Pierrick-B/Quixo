@@ -30,12 +30,12 @@ public class DiceGrid extends ContainerElement{
     }
     public List<Point> computeValidCells() {
         List<Point> lst = new ArrayList<>();
-        DiceModel d = null;
+        DiceModel.Face faceDice = null;
         for(int y=0; y<5; y++){
             for(int x=0; x<5; x++){
                 if(y==0 || x==0 || y==4 || x==4){
-                    d = (DiceModel) getElement(y, x);
-                    if(d.getFace() == DiceModel.Face.N || d.getFace().ordinal()-1 == getModel().getIdPlayer()){
+                    faceDice = ((DiceModel) getElement(y, x)).getFace();
+                    if(faceDice == DiceModel.Face.N || faceDice.ordinal()-1 == getModel().getIdPlayer()){
                         lst.add(new Point(y, x));
                     }
                 }
