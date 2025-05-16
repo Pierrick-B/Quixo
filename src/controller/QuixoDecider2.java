@@ -1,0 +1,52 @@
+package controller;
+
+import boardifier.control.ActionFactory;
+import boardifier.control.Controller;
+import boardifier.control.Decider;
+import boardifier.model.Model;
+import boardifier.model.action.ActionList;
+import model.DiceGrid;
+import model.DiceModel;
+import model.QuixoStageModel;
+
+import java.awt.*;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Random;
+
+public class QuixoDecider2 extends Decider {
+
+    private QuixoStageModel gameStage;
+    private DiceGrid grid;
+    private static final Random loto = new Random(Calendar.getInstance().getTimeInMillis());
+
+    public QuixoDecider2(Model model, Controller control) {
+        super(model, control);
+    }
+
+    @Override
+    public ActionList decide() {
+        gameStage = (QuixoStageModel) model.getGameStage();
+        grid = gameStage.getGrid();
+
+        // phase 1
+        List<Point> validCells = grid.computeValidCells();
+        int random1 = loto.nextInt(validCells.size());
+        int[] coorDice = {validCells.get(random1).x, validCells.get(random1).y};
+
+        DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
+        ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
+
+        // phase 2
+        List<int[]> allValidPositions = grid.possiblePosition(dice, coorDice, false);
+
+        int random2 = loto.nextInt(allValidPositions.size());
+        int[] coordDest = allValidPositions.get(random2);
+
+
+        ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coordDest[0], coordDest[1], (QuixoController) control);
+        actions.addAll(pushActions);
+
+        return actions;
+    }
+}

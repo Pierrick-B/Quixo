@@ -1,7 +1,6 @@
 package controller;
 
 import boardifier.control.ActionFactory;
-import boardifier.model.GameElement;
 import boardifier.model.Model;
 import boardifier.model.action.ActionList;
 import boardifier.control.Controller;
@@ -11,18 +10,17 @@ import model.DiceModel;
 import model.QuixoStageModel;
 
 import java.awt.Point;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Random;
 
-public class QuixoDecider extends Decider {
+public class QuixoDecider1 extends Decider {
 
     private QuixoStageModel gameStage;
     private DiceGrid grid;
     private static final Random loto = new Random(Calendar.getInstance().getTimeInMillis());
 
-    public QuixoDecider(Model model, Controller control) {
+    public QuixoDecider1(Model model, Controller control) {
         super(model, control);
     }
 
