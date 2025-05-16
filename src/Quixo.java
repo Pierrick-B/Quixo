@@ -32,7 +32,28 @@ public class Quixo {
                  System.out.println("An error occurred while reading input. Please try again.");
              }
         } while (mode==-1 || mode<0 || mode>2);
-        
+
+        int[] botMode=new int[mode];
+
+        for (int i = 0; i < mode; i++) {
+            botMode[i] = -1 ;
+            do {
+                try {
+                    System.out.println("Please choose the bot "+ (i+1) +" : ");
+                    System.out.println("0 - Bot 1");
+                    System.out.println("1 - Bot 2");
+                    String prompt = ConsoleManager.consoleIn.readLine();
+                    try {
+                        botMode[i] = Integer.parseInt(prompt);
+                    } catch (NumberFormatException e) {
+                        botMode[i] = -1;
+                    }
+                } catch (IOException e) {
+                    System.out.println("An error occurred while reading input. Please try again.");
+                }
+            }while(botMode[i] > 1 || botMode[i] < 0);
+        }
+
         Model model = new Model();
         if (mode == 0) {
             model.addHumanPlayer("player1");
