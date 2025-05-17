@@ -1,3 +1,5 @@
+package util ;
+
 public class Profiler {
     // call with
     // Profiler.profile(() -> {method ;}) ;
@@ -30,7 +32,7 @@ public class Profiler {
         long totalMemoryUsed = 0;
 
         for (int i = 0; i < iterations; i++) {
-            runtime.gc(); // Demande au GC de libérer la mémoire
+            runtime.gc(); // Demande au Garbage Collector de libérer la mémoire
 
             long memoryBefore = runtime.totalMemory() - runtime.freeMemory();
             long start = System.nanoTime();
