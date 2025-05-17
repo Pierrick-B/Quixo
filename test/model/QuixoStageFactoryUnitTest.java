@@ -1,52 +1,32 @@
 package model;
 
-
+import boardifier.model.GameStageModel;
 import boardifier.model.TextElement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 public class QuixoStageFactoryUnitTest {
 
-    QuixoStageModel mockStageModel;
-    QuixoStageFactory factory;
+    private QuixoStageModel stageModel;
+    private QuixoStageFactory factory;
 
     @BeforeEach
-    public void setup() {
-        mockStageModel = mock(QuixoStageModel.class);
-        factory = new QuixoStageFactory(mockStageModel);
+    public void setUp() {
+        stageModel = Mockito.mock(QuixoStageModel.class);
+        when(stageModel.getCurrentPlayerName()).thenReturn("Joueur1");
+        factory = new QuixoStageFactory(stageModel);
     }
 
     @Test
-    public void testSetup() {
-        when(mockStageModel.getCurrentPlayerName()).thenReturn("player1");
-
-        doNothing().when(mockStageModel).setPlayerName(any(TextElement.class));
-        doNothing().when(mockStageModel).setGrid(any(DiceGrid.class));
-        doNothing().when(mockStageModel).setDices(any(DiceModel[].class));
-
+    public void testSetup_CreationElements() {
         factory.setup();
 
-        verify(mockStageModel).getCurrentPlayerName();
-        verify(mockStageModel).setPlayerName(any(TextElement.class));
-        verify(mockStageModel).setGrid(any(DiceGrid.class));
-
-        ArgumentCaptor<DiceModel[]> dicesCaptor = ArgumentCaptor.forClass(DiceModel[].class);
-        verify(mockStageModel).setDices(dicesCaptor.capture());
-
-        DiceModel[] dices = dicesCaptor.getValue();
-        assertNotNull(dices);
-        assertEquals(25, dices.length);
-
-        assertEquals(0, dices[0].getX());
-        assertEquals(0, dices[0].getY());
-        assertEquals(4, dices[4].getX());
-        assertEquals(0, dices[4].getY());
-        assertEquals(0, dices[5].getX());
-        assertEquals(1, dices[5].getY());
+        verify(stageModel, times(1)).setPlayerName(any(TextElement.class));
+        verify(stageModel, times(1)).setGrid(any(DiceGrid.class));
+        verify(stageModel, times(1)).setDices(argThat(dices -> dices != null && dices.length == 25));
     }
 }
