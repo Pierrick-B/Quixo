@@ -6,7 +6,6 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.anyInt ;
 import static org.mockito.Mockito.clearInvocations;
 
 import java.util.ArrayList;
@@ -167,8 +166,6 @@ public class QuixoStageModelUnitTest {
 
     @Test
     public void testComputePartyResultFullNeutral() {
-        // id = 0 -> face = X
-        // when(model.getIdPlayer()).thenReturn(0);
         DiceModel.Face faceNeutral = DiceModel.Face.N ;
 
 
