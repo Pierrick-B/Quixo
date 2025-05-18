@@ -13,20 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.awt.*;
 
-public class DiceGrid extends ContainerElement{
+public class DiceGrid extends ContainerElement {
 
     public DiceGrid(int x, int y, GameStageModel gameStageModel) {
         super("dicegrid", x, y, 5, 5, gameStageModel);
-    }
-
-    @Override
-    public DiceGrid clone() {
-        try {
-            DiceGrid copy = (DiceGrid) super.clone();
-            return copy;
-        } catch (CloneNotSupportedException e) {
-            throw new RuntimeException("Impossible cloning", e);
-        }
     }
 
     public void setValidCells() {

@@ -3,6 +3,7 @@ package controller;
 import boardifier.control.ActionFactory;
 import boardifier.control.Controller;
 import boardifier.control.Decider;
+import boardifier.model.GameStageModel;
 import boardifier.model.Model;
 import boardifier.model.Player;
 import boardifier.model.action.ActionList;
@@ -20,6 +21,7 @@ public class QuixoDecider2 extends Decider {
     private QuixoStageModel gameStage;
     private DiceGrid grid;
     private static final Random loto = new Random(Calendar.getInstance().getTimeInMillis());
+    private static int moveCount = 0;
 
     public QuixoDecider2(Model model, Controller control) {
         super(model, control);
@@ -30,46 +32,126 @@ public class QuixoDecider2 extends Decider {
         gameStage = (QuixoStageModel) model.getGameStage();
         grid = gameStage.getGrid();
 
+        if (moveCount < 2) {
+            moveCount++;
+            return playRandomMove();
+        }
+
         List<Point> validCells = grid.computeValidCells();
+        System.out.println("==================" + validCells + "==================");
 
         int meilleurScore = Integer.MIN_VALUE;
-        Point bestMove;
+        Point[] bestMove = new Point[2];
+        Point move;
 
         for (Point point : validCells) {
-            DiceGrid simGrid = grid.clone();
-            int[] coorDice = {point.x, point.y};
-            DiceModel dice = (DiceModel) simGrid.getElement(coorDice[1], coorDice[0]);
-            ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
-            List<int[]> validPoints = simGrid.possiblePosition(dice, coorDice, false);
+            DiceGrid simGrid = copyGrid(grid, gameStage);
+            int[] simCoorDice = {point.y, point.x};
+            DiceModel simDice = (DiceModel) simGrid.getElement(simCoorDice[1], simCoorDice[0]);
+            ActionList simActions = ActionFactory.generatePutInContainer(model, simDice, "Quixo", simCoorDice[1], simCoorDice[0]);
+            List<int[]> validPoints = simGrid.possiblePosition(simDice, simCoorDice, false);
 
             for (int i= 0; i < validPoints.size(); i++) {
+                DiceGrid simGrid2 = copyGrid(simGrid, gameStage);
+                int[] simCoordDest = validPoints.get(i);
+                move = new Point(simCoordDest[0], simCoordDest[1]);
 
-                int[] coordDest = validPoints.get(i);
+                ActionList simPushActions = simGrid2.createPushDiceActions(simDice, simCoorDice[0], simCoorDice[1], simCoordDest[0], simCoordDest[1], (QuixoController) control);
+                simActions.addAll(simPushActions);
 
-                ActionList pushActions = simGrid.createPushDiceActions(dice, coorDice[0], coorDice[1], coordDest[0], coordDest[1], (QuixoController) control);
-                actions.addAll(pushActions);
-
-                int score = evaluer(simGrid, model.getCurrentPlayer());
+                int score = evaluate(simGrid2, model.getCurrentPlayer());
 
                 if (score > meilleurScore) {
                     meilleurScore = score;
-                    bestMove = move;
+                    bestMove[0] = new Point(point);
+                    bestMove[1] = new Point(move);
                 }
             }
         }
 
+        if (bestMove[0] == null || bestMove[1] == null) {
+            return playRandomMove();
+        } else {
+            int[] coorDice = {bestMove[0].x, bestMove[0].y};
+            DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
+            ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
+
+            int[] coorDest = {bestMove[1].x, bestMove[1].y};
+            ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coorDest[0], coorDest[1], (QuixoController) control);
+            actions.addAll(pushActions);
+            return actions;
+        }
+    }
+
+    private ActionList playRandomMove() {
+        List<Point> validCells = grid.computeValidCells();
+        int random1 = loto.nextInt(validCells.size());
+        int[] coorDice = {validCells.get(random1).x, validCells.get(random1).y};
+
+        DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
+        ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
+
+        List<int[]> allValidPositions = grid.possiblePosition(dice, coorDice, false);
+        int random2 = loto.nextInt(allValidPositions.size());
+        int[] coordDest = allValidPositions.get(random2);
+
+        ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coordDest[0], coordDest[1], (QuixoController) control);
+        actions.addAll(pushActions);
         return actions;
     }
 
-    private int evaluer(DiceGrid grid, Player player) {
+    public DiceGrid copyGrid(DiceGrid original, GameStageModel stageModel) {
+        DiceGrid copy = new DiceGrid(0, 1, stageModel);
+        for (int row = 0; row < 5; row++) {
+            for (int col = 0; col < 5; col++) {
+                DiceModel originalDice = (DiceModel) original.getElement(row, col);
+                DiceModel newDice = new DiceModel(col, row, stageModel);
+                newDice.setFace(originalDice.getFace());
+                newDice.setJouable(originalDice.isJouable());
+                copy.addElement(newDice, row, col);
+            }
+        }
+        return copy;
+    }
+
+    private int evaluate(DiceGrid simgrid, Player player) {
         int score = 0;
 
-        score += evaluerAlignements(grid, player);
-        score += evaluerControleStrategique(grid, player);
-        score += evaluerMobilite(grid, player);
-        score -= evaluerMenacesAdverses(grid, getAdversaire(player));
+        score += evaluateAlignments(simgrid, player);
+        score += evaluateStrategicControl(simgrid, player);
+        score += evaluateMobility(simgrid, player);
+        score += evaluateAdverseThreats(simgrid, getAdversaire(player));
 
         return score;
+    }
+
+    private int evaluateAlignments(DiceGrid simgrid, Player player) {
+        int score = 0;
+        int playerValue = model.getIdPlayer();
+
+        score += evaluateLines(simgrid, playerValue, true);
+        score += evaluateLines(simgrid, playerValue, false);
+        score += evaluateDiagonals(simgrid, playerValue);
+
+        return score;
+    }
+
+    private int evaluateStrategicControl(DiceGrid simgrid, Player player) {
+        return 0;
+    }
+
+    private int evaluateMobility(DiceGrid simgrid, Player player) {
+        return 0;
+    }
+
+    private int evaluateAdverseThreats(DiceGrid simgrid, int adversaire) {
+        int threatsScore = 0;
+
+        threatsScore -= evaluateLines(simgrid, adversaire, true);
+        threatsScore -= evaluateLines(simgrid, adversaire, false);
+        threatsScore -= evaluateDiagonals(simgrid, adversaire);
+
+        return threatsScore;
     }
 
     private int getAdversaire(Player player) {
@@ -80,6 +162,116 @@ public class QuixoDecider2 extends Decider {
         } else {
             return -1;
         }
+    }
+
+    private int countsToScore(int[] counts) {
+
+        int playerCount = counts[0];
+        int opponentCount = counts[1];
+        int emptyCount = counts[2];
+        int score = 0;
+
+        if (playerCount == 5) {
+            score += 10000;
+        }
+        else if (opponentCount == 0) {
+            score += playerCount * playerCount * 10;
+
+            if (playerCount == 4 && emptyCount == 1) {
+                score += 500;
+            }
+        }
+
+        return score;
+    }
+
+    private int evaluateLines(DiceGrid simgrid, int playerValue, boolean isRow) {
+        int[] count = new int[3];
+        int score = 0;
+
+        for (int i = 0; i < 5; i++) {
+            int playerCount = 0;
+            int emptyCount = 0;
+            int opponentCount = 0;
+
+            for (int j = 0; j < 5; j++) {
+                DiceModel dice;
+
+                if (isRow) {
+                    dice = (DiceModel) simgrid.getElement(i, j);
+                } else {
+                    dice = (DiceModel) simgrid.getElement(j, i);
+                }
+
+                DiceModel.Face face = dice.getFace();
+                if (face.ordinal() - 1 == playerValue) {
+                    playerCount++;
+                } else if (face == DiceModel.Face.N) {
+                    emptyCount++;
+                } else {
+                    opponentCount++;
+                }
+            }
+            count[0] += playerCount;
+            count[1] += emptyCount;
+            count[2] += opponentCount;
+        }
+
+        score = countsToScore(count);
+
+        return score;
+    }
+
+    private int evaluateDiagonals(DiceGrid simgrid, int playerValue) {
+        int score = 0;
+        int[] countFirst = new int[3];
+        int[] countSecond = new int[3];
+
+        int playerCountFirst = 0;
+        int emptyCountFirst = 0;
+        int opponentCountFirst = 0;
+
+        int playerCountSecond = 0;
+        int emptyCountSecond = 0;
+        int opponentCountSecond = 0;
+
+        for (int i = 0; i < 5; i++) {
+            DiceModel diceFirst = (DiceModel) simgrid.getElement(i, i);
+            DiceModel.Face faceFirst = diceFirst.getFace();
+
+            if (faceFirst.ordinal() - 1 == playerValue) {
+                playerCountFirst++;
+            } else if (faceFirst == DiceModel.Face.N) {
+                emptyCountFirst++;
+            } else {
+                opponentCountFirst++;
+            }
+
+            DiceModel diceSecond = (DiceModel) simgrid.getElement(i, 4 - i);
+            DiceModel.Face faceSecond = diceSecond.getFace();
+
+            if (faceSecond.ordinal() - 1 == playerValue) {
+                playerCountSecond++;
+            } else if (faceSecond == DiceModel.Face.N) {
+                emptyCountSecond++;
+            } else {
+                opponentCountSecond++;
+            }
+        }
+
+        countFirst[0] += playerCountFirst;
+        countFirst[1] += opponentCountFirst;
+        countFirst[2] += emptyCountFirst;
+
+        score += countsToScore(countFirst);
+
+        countSecond[0] += playerCountSecond;
+        countSecond[1] += opponentCountSecond;
+        countSecond[2] += emptyCountSecond;
+
+        score += countsToScore(countSecond);
+
+        return score;
     }
 
 }
