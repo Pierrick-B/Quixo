@@ -4,6 +4,7 @@ import boardifier.control.ActionFactory;
 import boardifier.control.Controller;
 import boardifier.control.Decider;
 import boardifier.model.Model;
+import boardifier.model.Player;
 import boardifier.model.action.ActionList;
 import model.DiceGrid;
 import model.DiceModel;
@@ -29,24 +30,56 @@ public class QuixoDecider2 extends Decider {
         gameStage = (QuixoStageModel) model.getGameStage();
         grid = gameStage.getGrid();
 
-        // phase 1
         List<Point> validCells = grid.computeValidCells();
-        int random1 = loto.nextInt(validCells.size());
-        int[] coorDice = {validCells.get(random1).x, validCells.get(random1).y};
 
-        DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
-        ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
+        int meilleurScore = Integer.MIN_VALUE;
+        Point bestMove;
 
-        // phase 2
-        List<int[]> allValidPositions = grid.possiblePosition(dice, coorDice, false);
+        for (Point point : validCells) {
+            DiceGrid simGrid = grid.clone();
+            int[] coorDice = {point.x, point.y};
+            DiceModel dice = (DiceModel) simGrid.getElement(coorDice[1], coorDice[0]);
+            ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
+            List<int[]> validPoints = simGrid.possiblePosition(dice, coorDice, false);
 
-        int random2 = loto.nextInt(allValidPositions.size());
-        int[] coordDest = allValidPositions.get(random2);
+            for (int i= 0; i < validPoints.size(); i++) {
 
+                int[] coordDest = validPoints.get(i);
 
-        ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coordDest[0], coordDest[1], (QuixoController) control);
-        actions.addAll(pushActions);
+                ActionList pushActions = simGrid.createPushDiceActions(dice, coorDice[0], coorDice[1], coordDest[0], coordDest[1], (QuixoController) control);
+                actions.addAll(pushActions);
+
+                int score = evaluer(simGrid, model.getCurrentPlayer());
+
+                if (score > meilleurScore) {
+                    meilleurScore = score;
+                    bestMove = move;
+                }
+            }
+        }
 
         return actions;
     }
+
+    private int evaluer(DiceGrid grid, Player player) {
+        int score = 0;
+
+        score += evaluerAlignements(grid, player);
+        score += evaluerControleStrategique(grid, player);
+        score += evaluerMobilite(grid, player);
+        score -= evaluerMenacesAdverses(grid, getAdversaire(player));
+
+        return score;
+    }
+
+    private int getAdversaire(Player player) {
+        if (model.getIdPlayer() == DiceModel.O_DICE) {
+            return DiceModel.X_DICE;
+        } else if (model.getIdPlayer() == DiceModel.X_DICE) {
+            return DiceModel.O_DICE;
+        } else {
+            return -1;
+        }
+    }
+
 }
