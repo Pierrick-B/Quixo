@@ -33,13 +33,17 @@ public class QuixoDecider2 extends Decider {
         gameStage = (QuixoStageModel) model.getGameStage();
         grid = gameStage.getGrid();
 
+        /*if (loto.nextInt(5) == 0) {
+            return playRandomMove();
+        }*/
+
         if (moveCount < 2) {
             moveCount++;
             return playRandomMove();
         }
 
+        // Le reste du code reste inchangé
         List<Point> validCells = grid.computeValidCells();
-        System.out.println("===================================\n" + validCells + "\n===================================\n");
         int meilleurScore = Integer.MIN_VALUE;
         Point[] bestMove = new Point[2];
         Point move;
@@ -47,7 +51,6 @@ public class QuixoDecider2 extends Decider {
         for (Point point : validCells) {
             DiceGrid simGrid = copyGrid(grid, gameStage);
             int[] simCoorDice = {point.x, point.y};
-            System.out.println("=========\n" + Arrays.toString(simCoorDice) + "\n=========\n");
             DiceModel simDice = (DiceModel) simGrid.getElement(simCoorDice[1], simCoorDice[0]);
             ActionList simActions = ActionFactory.generatePutInContainer(model, simDice, "Quixo", simCoorDice[1], simCoorDice[0]);
             List<int[]> validPoints = simGrid.possiblePosition(simDice, simCoorDice, false);
@@ -60,7 +63,7 @@ public class QuixoDecider2 extends Decider {
                 ActionList simPushActions = simGrid2.createPushDiceActions(simDice, simCoorDice[0], simCoorDice[1], simCoordDest[0], simCoordDest[1], (QuixoController) control);
                 simActions.addAll(simPushActions);
 
-                int score = evaluate(simGrid2, model.getCurrentPlayer());
+                int score = evaluate(simGrid2, model.getIdPlayer());
 
                 if (score > meilleurScore) {
                     meilleurScore = score;
@@ -115,20 +118,19 @@ public class QuixoDecider2 extends Decider {
         return copy;
     }
 
-    private int evaluate(DiceGrid simgrid, Player player) {
+    private int evaluate(DiceGrid simgrid, int playerValue) {
         int score = 0;
 
-        score += evaluateAlignments(simgrid, player);
-        score += evaluateStrategicControl(simgrid, player);
-        score += evaluateMobility(simgrid, player);
-        score += evaluateAdverseThreats(simgrid, getAdversaire(player));
+        score += evaluateAlignments(simgrid, playerValue) * 10;
+        score += evaluateStrategicControl(simgrid, playerValue) * 5;
+        score += evaluateExpansion(simgrid, playerValue) * 3;
+        score += evaluateAdverseThreats(simgrid, getAdversaire(playerValue)) * 25;
 
         return score;
     }
 
-    private int evaluateAlignments(DiceGrid simgrid, Player player) {
+    private int evaluateAlignments(DiceGrid simgrid, int playerValue) {
         int score = 0;
-        int playerValue = model.getIdPlayer();
 
         score += evaluateLines(simgrid, playerValue, true);
         score += evaluateLines(simgrid, playerValue, false);
@@ -137,13 +139,66 @@ public class QuixoDecider2 extends Decider {
         return score;
     }
 
-    private int evaluateStrategicControl(DiceGrid simgrid, Player player) {
-        return 0;
+    private int evaluateStrategicControl(DiceGrid simgrid, int playerValue) {
+        int score = 0;
+
+        int[][] coinPositions = {{0,0}, {0,4}, {4,0}, {4,4}};
+        for (int[] pos : coinPositions) {
+            DiceModel dice = (DiceModel) simgrid.getElement(pos[1], pos[0]);
+            if (dice.getFace().ordinal() - 1 == playerValue) {
+                score += 40;
+            }
+        }
+
+        for (int i = 1; i < 4; i++) {
+            score += evaluateBorderCell(simgrid, 0, i, playerValue);
+            score += evaluateBorderCell(simgrid, 4, i, playerValue);
+            score += evaluateBorderCell(simgrid, i, 0, playerValue);
+            score += evaluateBorderCell(simgrid, i, 4, playerValue);
+        }
+        return score;
     }
 
-    private int evaluateMobility(DiceGrid simgrid, Player player) {
-        return 0;
+    private int evaluateBorderCell(DiceGrid grid, int row, int col, int playerValue) {
+        DiceModel dice = (DiceModel) grid.getElement(row, col);
+        if (dice.getFace().ordinal() - 1 == playerValue) {
+            return 15;
+        } else {
+            return 0;
+        }
     }
+
+    private int evaluateExpansion(DiceGrid simgrid, int playerValue) {
+        int score = 0;
+        int opponentValue = getAdversaire(playerValue);
+
+        int accessibleNeutral = 0;
+        int accessibleOwn = 0;
+        int opponentDice = 0;
+
+        List<Point> validCells = simgrid.computeValidCells();
+        for (Point p : validCells) {
+            DiceModel dice = (DiceModel) simgrid.getElement(p.y, p.x);
+            if (dice.getFace() == DiceModel.Face.N) {
+                accessibleNeutral++;
+            }
+            else if (dice.getFace().ordinal() - 1 == playerValue) {
+                accessibleOwn++;
+            } else if (dice.getFace().ordinal() - 1 == opponentValue) {
+                opponentDice++;
+            }
+        }
+
+        score += accessibleNeutral * 15;
+
+        score += accessibleOwn * 10;
+
+        if(accessibleOwn < opponentDice)
+            score -= opponentDice * 10;
+
+        return score;
+    }
+
 
     private int evaluateAdverseThreats(DiceGrid simgrid, int adversaire) {
         int threatsScore = 0;
@@ -155,10 +210,10 @@ public class QuixoDecider2 extends Decider {
         return threatsScore;
     }
 
-    private int getAdversaire(Player player) {
-        if (model.getIdPlayer() == DiceModel.O_DICE) {
+    private int getAdversaire(int playerValue) {
+        if (playerValue == DiceModel.O_DICE) {
             return DiceModel.X_DICE;
-        } else if (model.getIdPlayer() == DiceModel.X_DICE) {
+        } else if (playerValue == DiceModel.X_DICE) {
             return DiceModel.O_DICE;
         } else {
             return -1;
@@ -173,15 +228,15 @@ public class QuixoDecider2 extends Decider {
         int score = 0;
 
         if (playerCount == 5) {
-            score += 10000;
+            score += 1000000;
         }
         else if (opponentCount == 0) {
-            score += playerCount * playerCount * 10;
-
-            if (playerCount == 4 && emptyCount == 1) {
-                score += 500;
-            }
+            score += playerCount * playerCount * 20;
         }
+        if (playerCount == 4 && emptyCount == 1) {
+            score += 10000;
+        }
+
 
         return score;
     }
@@ -280,4 +335,5 @@ public class QuixoDecider2 extends Decider {
 
         return score;
     }
+
 }
