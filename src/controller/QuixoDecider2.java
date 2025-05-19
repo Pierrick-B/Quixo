@@ -12,13 +12,13 @@ import model.DiceModel;
 import model.QuixoStageModel;
 
 import java.awt.*;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Random;
 
 public class QuixoDecider2 extends Decider {
 
-    private QuixoStageModel gameStage;
     private DiceGrid grid;
     private static final Random loto = new Random(Calendar.getInstance().getTimeInMillis());
     private static int moveCount = 0;
@@ -29,6 +29,7 @@ public class QuixoDecider2 extends Decider {
 
     @Override
     public ActionList decide() {
+        QuixoStageModel gameStage;
         gameStage = (QuixoStageModel) model.getGameStage();
         grid = gameStage.getGrid();
 
@@ -38,15 +39,15 @@ public class QuixoDecider2 extends Decider {
         }
 
         List<Point> validCells = grid.computeValidCells();
-        System.out.println("==================" + validCells + "==================");
-
+        System.out.println("===================================\n" + validCells + "\n===================================\n");
         int meilleurScore = Integer.MIN_VALUE;
         Point[] bestMove = new Point[2];
         Point move;
 
         for (Point point : validCells) {
             DiceGrid simGrid = copyGrid(grid, gameStage);
-            int[] simCoorDice = {point.y, point.x};
+            int[] simCoorDice = {point.x, point.y};
+            System.out.println("=========\n" + Arrays.toString(simCoorDice) + "\n=========\n");
             DiceModel simDice = (DiceModel) simGrid.getElement(simCoorDice[1], simCoorDice[0]);
             ActionList simActions = ActionFactory.generatePutInContainer(model, simDice, "Quixo", simCoorDice[1], simCoorDice[0]);
             List<int[]> validPoints = simGrid.possiblePosition(simDice, simCoorDice, false);
@@ -188,6 +189,7 @@ public class QuixoDecider2 extends Decider {
     private int evaluateLines(DiceGrid simgrid, int playerValue, boolean isRow) {
         int[] count = new int[3];
         int score = 0;
+        int maxScore = 0;
 
         for (int i = 0; i < 5; i++) {
             int playerCount = 0;
@@ -215,15 +217,17 @@ public class QuixoDecider2 extends Decider {
             count[0] += playerCount;
             count[1] += emptyCount;
             count[2] += opponentCount;
+            score = countsToScore(count);
+            if (score > maxScore)
+                maxScore = score;
         }
 
-        score = countsToScore(count);
-
-        return score;
+        return maxScore;
     }
 
     private int evaluateDiagonals(DiceGrid simgrid, int playerValue) {
         int score = 0;
+        int maxScore = 0;
         int[] countFirst = new int[3];
         int[] countSecond = new int[3];
 
@@ -257,21 +261,23 @@ public class QuixoDecider2 extends Decider {
             } else {
                 opponentCountSecond++;
             }
+            countFirst[0] = playerCountFirst;
+            countFirst[1] = opponentCountFirst;
+            countFirst[2] = emptyCountFirst;
+
+            score = countsToScore(countFirst);
+            if (score > maxScore)
+                maxScore = score;
+
+            countSecond[0] = playerCountSecond;
+            countSecond[1] = opponentCountSecond;
+            countSecond[2] = emptyCountSecond;
+
+            score = countsToScore(countSecond);
+            if (score > maxScore)
+                maxScore = score;
         }
-
-        countFirst[0] += playerCountFirst;
-        countFirst[1] += opponentCountFirst;
-        countFirst[2] += emptyCountFirst;
-
-        score += countsToScore(countFirst);
-
-        countSecond[0] += playerCountSecond;
-        countSecond[1] += opponentCountSecond;
-        countSecond[2] += emptyCountSecond;
-
-        score += countsToScore(countSecond);
 
         return score;
     }
-
 }

@@ -24,7 +24,7 @@ public class DiceGrid extends ContainerElement {
         List<Point> valid = computeValidCells();
         if (valid != null) {
             for(Point p : valid) {
-                reachableCells[p.y][p.x] = true;
+                reachableCells[p.x][p.y] = true;
             }
         }
     }
@@ -36,7 +36,7 @@ public class DiceGrid extends ContainerElement {
                 if(y==0 || x==0 || y==4 || x==4){
                     faceDice = ((DiceModel) getElement(y, x)).getFace();
                     if(faceDice == DiceModel.Face.N || faceDice.ordinal()-1 == getModel().getIdPlayer()){
-                        lst.add(new Point(y, x));
+                        lst.add(new Point(x, y));
                     }
                 }
             }
