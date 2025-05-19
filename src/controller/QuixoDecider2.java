@@ -33,16 +33,11 @@ public class QuixoDecider2 extends Decider {
         gameStage = (QuixoStageModel) model.getGameStage();
         grid = gameStage.getGrid();
 
-        /*if (loto.nextInt(5) == 0) {
-            return playRandomMove();
-        }*/
-
         if (moveCount < 2) {
             moveCount++;
             return playRandomMove();
         }
 
-        // Le reste du code reste inchangé
         List<Point> validCells = grid.computeValidCells();
         int meilleurScore = Integer.MIN_VALUE;
         Point[] bestMove = new Point[2];
@@ -124,7 +119,7 @@ public class QuixoDecider2 extends Decider {
         score += evaluateAlignments(simgrid, playerValue) * 10;
         score += evaluateStrategicControl(simgrid, playerValue) * 5;
         score += evaluateExpansion(simgrid, playerValue) * 3;
-        score += evaluateAdverseThreats(simgrid, getAdversaire(playerValue)) * 25;
+        score += evaluateAdverseThreats(simgrid, getAdversaire(playerValue)) * 20;
 
         return score;
     }
@@ -170,11 +165,9 @@ public class QuixoDecider2 extends Decider {
 
     private int evaluateExpansion(DiceGrid simgrid, int playerValue) {
         int score = 0;
-        int opponentValue = getAdversaire(playerValue);
 
         int accessibleNeutral = 0;
         int accessibleOwn = 0;
-        int opponentDice = 0;
 
         List<Point> validCells = simgrid.computeValidCells();
         for (Point p : validCells) {
@@ -184,17 +177,12 @@ public class QuixoDecider2 extends Decider {
             }
             else if (dice.getFace().ordinal() - 1 == playerValue) {
                 accessibleOwn++;
-            } else if (dice.getFace().ordinal() - 1 == opponentValue) {
-                opponentDice++;
             }
         }
 
         score += accessibleNeutral * 15;
 
         score += accessibleOwn * 10;
-
-        if(accessibleOwn < opponentDice)
-            score -= opponentDice * 10;
 
         return score;
     }
@@ -223,20 +211,23 @@ public class QuixoDecider2 extends Decider {
     private int countsToScore(int[] counts) {
 
         int playerCount = counts[0];
-        int opponentCount = counts[1];
-        int emptyCount = counts[2];
+        int emptyCount = counts[1];
+        int opponentCount = counts[2];
         int score = 0;
 
         if (playerCount == 5) {
-            score += 1000000;
+            score += 1000000000;
         }
         else if (opponentCount == 0) {
             score += playerCount * playerCount * 20;
+        } else {
+            score += playerCount * playerCount * 15;
         }
         if (playerCount == 4 && emptyCount == 1) {
             score += 10000;
+        } else if (playerCount == 4 && opponentCount == 1) {
+            score += 7500;
         }
-
 
         return score;
     }
@@ -269,9 +260,9 @@ public class QuixoDecider2 extends Decider {
                     opponentCount++;
                 }
             }
-            count[0] += playerCount;
-            count[1] += emptyCount;
-            count[2] += opponentCount;
+            count[0] = playerCount;
+            count[1] = emptyCount;
+            count[2] = opponentCount;
             score = countsToScore(count);
             if (score > maxScore)
                 maxScore = score;
@@ -317,16 +308,16 @@ public class QuixoDecider2 extends Decider {
                 opponentCountSecond++;
             }
             countFirst[0] = playerCountFirst;
-            countFirst[1] = opponentCountFirst;
-            countFirst[2] = emptyCountFirst;
+            countFirst[1] = emptyCountFirst;
+            countFirst[2] = opponentCountFirst;
 
             score = countsToScore(countFirst);
             if (score > maxScore)
                 maxScore = score;
 
             countSecond[0] = playerCountSecond;
-            countSecond[1] = opponentCountSecond;
-            countSecond[2] = emptyCountSecond;
+            countSecond[1] = emptyCountSecond;
+            countSecond[2] = opponentCountSecond;
 
             score = countsToScore(countSecond);
             if (score > maxScore)
