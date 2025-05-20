@@ -50,9 +50,9 @@ public class QuixoDecider2 extends Decider {
         gameStage = (QuixoStageModel) model.getGameStage(); // Get the stageModel
         grid = gameStage.getGrid(); // Get the grid
 
-        if (moveCount < 2) {
+        if (moveCount < 1) {
             moveCount++;
-            return playRandomMove(); // Play random moves for the first few turns to avoid repetition and predictability
+            return playRandomMove(); // Play random moves for the first turn to avoid repetition and predictability
         }
 
         List<Point> validCells = grid.computeValidCells(); // Retrieve playable dice
