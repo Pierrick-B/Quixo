@@ -28,7 +28,20 @@ WIN AT THE SAME TIME
 
 test 9 : P2 make himself (column E) and P1 win (column D)
 
-PLAYER NAME
+INVALID PLAYER NAME
 
-test 10 : P1 win in column E, error with name = ""
+test 10 : P1 win in column E, error with empty name ("")
 test 11 : P1 win in column E, error with twice same name
+
+INVALID COORDINATE 
+
+test 12 : P2 win in column D, error during phase 1 with empty input (""), invalid coordinate ("1D","CA","41"), and invalid input (string too short : "a","1" or too long : "sentence")
+test 13 : P2 win in column D, error during phase 2 with empty input (""), invalid coordinate ("5D","AE","45"), and invalid input (string too short : "d","5" or too long : "word")
+
+EXIT 
+
+test 14 : P1 exit during phase 1
+
+LOWER-CASE
+
+test 15 : P2 win in D2, input are in lower-case (all letters between "a" and "e" are played)
