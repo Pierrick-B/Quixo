@@ -1,5 +1,5 @@
-P1 : X
-P2 : O
+P1 is named "Albert" : X
+P2 is named "Maëlys" : O
 
 phase 1 : analyseAndPlay
 phase 2 : secondPlayTurn
@@ -27,3 +27,8 @@ test 8 : P2 win in D2
 WIN AT THE SAME TIME
 
 test 9 : P2 make himself (column E) and P1 win (column D)
+
+PLAYER NAME
+
+test 10 : P1 win in column E, error with name = ""
+test 11 : P1 win in column E, error with twice same name
