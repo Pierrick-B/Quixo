@@ -41,7 +41,8 @@ test 13 : P2 win in column D, error during phase 2 with empty input (""), invali
 EXIT 
 
 test 14 : P1 exit during phase 1
+test 15 : P1 try to exit during phase 2 --> impossible
 
 LOWER-CASE
 
-test 15 : P2 win in D2, input are in lower-case (all letters between "a" and "e" are played)
+test 16 : P2 win in D2, input are in lower-case (all letters between "a" and "e" are played)
