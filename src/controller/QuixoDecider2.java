@@ -1,6 +1,7 @@
 package controller;
 
 import boardifier.control.ActionFactory;
+import boardifier.control.ActionPlayer;
 import boardifier.control.Controller;
 import boardifier.control.Decider;
 import boardifier.model.GameStageModel;
@@ -27,13 +28,48 @@ public class QuixoDecider2 extends Decider {
         super(model, control);
     }
 
+    private boolean debugMode = true;
+
+    private void debugSimulation(DiceGrid grid, Point origin, Point dest, int score) {
+        if (!debugMode) return;
+
+        System.out.println(String.format("Move: (%d,%d) → (%d,%d) Score: %d",
+                origin.x, origin.y, dest.x, dest.y, score));
+
+        System.out.println("  High score details:");
+        printBoardState(grid);
+        System.out.println("  Alignment score: " + evaluateAlignments(grid, model.getIdPlayer()) * 10);
+        System.out.println("  Strategic score: " + evaluateStrategicControl(grid, model.getIdPlayer()) * 5);
+        System.out.println("  Expansion score: " + evaluateExpansion(grid, model.getIdPlayer()) * 3);
+        System.out.println("  Threat defense: " + evaluateAdverseThreats(grid, getAdversaire(model.getIdPlayer())) * 30);
+    }
+
+    private void printBoardState(DiceGrid grid) {
+        System.out.println("  Board state:");
+        for (int y = 0; y < 5; y++) {
+            System.out.print("  ");
+            for (int x = 0; x < 5; x++) {
+                DiceModel dice = (DiceModel) grid.getElement(y, x);
+                if (dice == null) {
+                    System.out.println("LE DE EST NUL");
+                } else {
+                    char symbol = '.';
+                    if (dice.getFace() == DiceModel.Face.X) symbol = 'X';
+                    if (dice.getFace() == DiceModel.Face.O) symbol = 'O';
+                    System.out.print(symbol + " ");
+                }
+            }
+            System.out.println();
+        }
+    }
+
     @Override
     public ActionList decide() {
         QuixoStageModel gameStage;
         gameStage = (QuixoStageModel) model.getGameStage();
         grid = gameStage.getGrid();
 
-        if (moveCount < 2) {
+        if (moveCount < -1) {
             moveCount++;
             return playRandomMove();
         }
@@ -44,24 +80,33 @@ public class QuixoDecider2 extends Decider {
         Point move;
 
         for (Point point : validCells) {
-            DiceGrid simGrid = copyGrid(grid, gameStage);
             int[] simCoorDice = {point.x, point.y};
-            DiceModel simDice = (DiceModel) simGrid.getElement(simCoorDice[1], simCoorDice[0]);
-            ActionList simActions = ActionFactory.generatePutInContainer(model, simDice, "Quixo", simCoorDice[1], simCoorDice[0]);
-            List<int[]> validPoints = simGrid.possiblePosition(simDice, simCoorDice, false);
+            DiceModel dice = (DiceModel) grid.getElement(simCoorDice[1], simCoorDice[0]);
+            List<int[]> validPoints = grid.possiblePosition(dice, simCoorDice, false);
 
             for (int i= 0; i < validPoints.size(); i++) {
-                DiceGrid simGrid2 = copyGrid(simGrid, gameStage);
+                DiceGrid simGrid = copyGrid(grid, gameStage);
+                DiceModel simDice = (DiceModel) simGrid.getElement(simCoorDice[1], simCoorDice[0]);
                 int[] simCoordDest = validPoints.get(i);
                 move = new Point(simCoordDest[0], simCoordDest[1]);
 
-                ActionList simPushActions = simGrid2.createPushDiceActions(simDice, simCoorDice[0], simCoorDice[1], simCoordDest[0], simCoordDest[1], (QuixoController) control);
+                ActionList simActions = ActionFactory.generatePutInContainer(model, simDice, "Quixo", simCoorDice[1], simCoorDice[0]);
+                ActionList simPushActions = simGrid.createPushDiceActions(simDice, simCoorDice[0], simCoorDice[1], simCoordDest[0], simCoordDest[1], (QuixoController) control);
                 simActions.addAll(simPushActions);
 
-                int score = evaluate(simGrid2, model.getIdPlayer());
+                System.out.println(point + " | " + Arrays.toString(validPoints.get(i)));
+                System.out.println(move);
+                printBoardState(simGrid);
+                ActionPlayer play = new ActionPlayer(model, control, simActions);
+                play.start();
+                printBoardState(simGrid);
+
+                int score = evaluate(simGrid, model.getIdPlayer());
+                debugSimulation(simGrid, point, move, score);
 
                 if (score > meilleurScore) {
                     meilleurScore = score;
+                    System.out.println("MEILLEUR SCORE: " + score);
                     bestMove[0] = new Point(point);
                     bestMove[1] = new Point(move);
                 }
@@ -69,6 +114,7 @@ public class QuixoDecider2 extends Decider {
         }
 
         if (bestMove[0] == null || bestMove[1] == null) {
+            moveCount++;
             return playRandomMove();
         } else {
             int[] coorDice = {bestMove[0].x, bestMove[0].y};
@@ -78,6 +124,7 @@ public class QuixoDecider2 extends Decider {
             int[] coorDest = {bestMove[1].x, bestMove[1].y};
             ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coorDest[0], coorDest[1], (QuixoController) control);
             actions.addAll(pushActions);
+            moveCount++;
             return actions;
         }
     }
@@ -104,6 +151,9 @@ public class QuixoDecider2 extends Decider {
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 5; col++) {
                 DiceModel originalDice = (DiceModel) original.getElement(row, col);
+                if (originalDice == null) {
+                    System.out.println("DE DE BASE NUL");
+                }
                 DiceModel newDice = new DiceModel(col, row, stageModel);
                 newDice.setFace(originalDice.getFace());
                 newDice.setJouable(originalDice.isJouable());
@@ -119,7 +169,7 @@ public class QuixoDecider2 extends Decider {
         score += evaluateAlignments(simgrid, playerValue) * 10;
         score += evaluateStrategicControl(simgrid, playerValue) * 5;
         score += evaluateExpansion(simgrid, playerValue) * 3;
-        score += evaluateAdverseThreats(simgrid, getAdversaire(playerValue)) * 20;
+        score += evaluateAdverseThreats(simgrid, getAdversaire(playerValue)) * 30;
 
         return score;
     }
