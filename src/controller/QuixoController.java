@@ -10,6 +10,7 @@ import model.DiceGrid;
 import model.DiceModel;
 import model.QuixoStageModel;
 import util.ConsoleManager;
+import util.Profiler;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -66,8 +67,8 @@ public class QuixoController extends Controller {
             }
         }
         else {
-            QuixoDecider1 decider = new QuixoDecider1(model, this);
-            ActionList actions = decider.decide();
+            QuixoDecider2 decider = new QuixoDecider2(model, this);
+            ActionList actions = Profiler.profile("bot", () -> decider.decide());
             ActionPlayer play = new ActionPlayer(model, this, actions);
             play.start();
         }

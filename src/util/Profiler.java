@@ -1,31 +1,40 @@
 package util ;
 
+import java.util.function.Supplier;
+
 public class Profiler {
     // call with
-    // Profiler.profile(() -> {method ;}) ;
-    public static void profile(String taskName, Runnable task) {
-        System.out.println("Profiling " + taskName);
+    // Profiler.profile(() -> method ) ;
+    public static <T> T profile(String name, Supplier<T> task) {
+        System.out.println("Profiling " + name);
 
         Runtime runtime = Runtime.getRuntime() ;
+        runtime.gc() ;
         long start = System.nanoTime() ;
         long memoryBefore = runtime.totalMemory() - runtime.freeMemory() ;
 
-        task.run();
+        T result = task.get();
 
         long end = System.nanoTime() ;
         long memoryAfter = runtime.totalMemory() - runtime.freeMemory();
 
-        long duration = end - start;
-        long memoryUsed = memoryAfter - memoryBefore ;
+        double duration = end - start;
+        double memoryUsed = memoryAfter - memoryBefore ;
 
-        System.out.println("Duration : " + duration / 1000000 + " ms");
-        System.out.println("Used memory : " + memoryUsed / 1024 + " Ko");
+
+        duration = Math.round(duration / 10000);
+        duration /= 100 ;
+
+        System.out.println("Average duration : " + duration + " ms");
+        System.out.println("Used memory : " + memoryUsed / 1024 + " KB");
+
+        return result ;
     }
 
     // call with
-    // Profiler.profile(taskName, () -> {method ;}, iterations) ;
-    public static void profile(String taskName, Runnable task, int iterations) {
-        System.out.println("Profiling : " + taskName);
+    // Profiler.profile(taskName, () -> method , iterations) ;
+    public static <T> T profile(String name, Supplier<T> task, int iterations) {
+        System.out.println("Profiling : " + name);
         
         Runtime runtime = Runtime.getRuntime();
         long totalDuration = 0;
@@ -37,7 +46,7 @@ public class Profiler {
             long memoryBefore = runtime.totalMemory() - runtime.freeMemory();
             long start = System.nanoTime();
 
-            task.run();
+            task.get();
 
             long end = System.nanoTime();
             long memoryAfter = runtime.totalMemory() - runtime.freeMemory();
@@ -46,10 +55,15 @@ public class Profiler {
             totalMemoryUsed += (memoryAfter - memoryBefore);
         }
 
-        long avgDuration = (totalDuration / iterations);
+        double avgDuration = (totalDuration / iterations);
         long avgMemoryUsed = (totalMemoryUsed / iterations);
 
-        System.out.println("Average duration : " + avgDuration / 1000000 + " ms");
+        avgDuration = Math.round(avgDuration / 10000);
+        avgDuration /= 100 ;
+
+        System.out.println("Average duration : " + avgDuration + " ms");
         System.out.println("Average used memory : " + avgMemoryUsed / 1024 + " KB");
+
+        return task.get() ;
     }
 }

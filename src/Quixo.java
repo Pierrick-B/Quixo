@@ -6,14 +6,16 @@ import boardifier.model.Model;
 import controller.QuixoController;
 import util.ConsoleManager;
 
+import util.Profiler ;
+
 import java.io.IOException;
 
 public class Quixo {
 
     public static void main(String[] args) {
 
-        Logger.setLevel(Logger.LOGGER_TRACE);
-        Logger.setVerbosity(Logger.VERBOSE_HIGH);
+        // Logger.setLevel(Logger.LOGGER_TRACE);
+        // Logger.setVerbosity(Logger.VERBOSE_HIGH);
 
         int mode = -1;
          do {
@@ -93,7 +95,7 @@ public class Quixo {
         control.setFirstStageName("Quixo");
         try {
             control.startGame();
-            control.stageLoop();
+            control.stageLoop() ;
         }
         catch(GameException e) {
             System.out.println("Cannot start the game. Abort");
