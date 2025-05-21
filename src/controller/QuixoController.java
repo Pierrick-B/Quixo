@@ -11,6 +11,8 @@ import model.DiceModel;
 import model.QuixoStageModel;
 import util.ConsoleManager;
 
+import boardifier.control.Decider;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -21,6 +23,24 @@ public class QuixoController extends Controller {
     QuixoStageModel gameStage;
     DiceGrid grid;
     private boolean isExit=false;
+
+    private int actualPlayer=1;
+    private int[] botMode;
+
+    public int[] getBotMode(){return botMode;}
+
+    public int getActualPlayer(){return this.actualPlayer;}
+
+    public void nextPlayer(){
+        if (this.actualPlayer==2)
+            this.actualPlayer=1;
+        else
+            this.actualPlayer=2;
+    }
+
+    public void addBotMode(int[] bot){
+        botMode = bot;
+    }
 
     public QuixoController(Model model, View view) {
         super(model, view);
@@ -38,6 +58,7 @@ public class QuixoController extends Controller {
             grid = gameStage.getGrid();
 
             playTurn();
+            nextPlayer();
 
             if (!this.isExit) {
                 endOfTurn();
@@ -66,7 +87,14 @@ public class QuixoController extends Controller {
             }
         }
         else {
-            QuixoDecider1 decider = new QuixoDecider1(model, this);
+            Decider decider;
+            if((this.getBotMode()[0]==0 && (this.getBotMode().length==1 || this.getBotMode().length==2 && getActualPlayer()==1)) || (getActualPlayer()==2 && this.getBotMode().length==2 && this.getBotMode()[1]==0)) {
+                decider = new QuixoDecider1(model, this);
+            }
+            else{
+                decider = new QuixoDecider2(model, this);
+            }
+            //QuixoDecider1 decider = new QuixoDecider1(model, this);
             ActionList actions = decider.decide();
             ActionPlayer play = new ActionPlayer(model, this, actions);
             play.start();

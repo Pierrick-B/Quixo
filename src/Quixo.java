@@ -11,7 +11,6 @@ import java.io.IOException;
 public class Quixo {
 
     public static void main(String[] args) {
-
         Logger.setLevel(Logger.LOGGER_TRACE);
         Logger.setVerbosity(Logger.VERBOSE_HIGH);
 
@@ -90,6 +89,7 @@ public class Quixo {
         StageFactory.registerModelAndView("Quixo", "model.QuixoStageModel", "view.QuixoStageView");
         View quixoView = new View(model);
         QuixoController control = new QuixoController(model,quixoView);
+        control.addBotMode(botMode);
         control.setFirstStageName("Quixo");
         try {
             control.startGame();
