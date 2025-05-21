@@ -14,8 +14,8 @@ public class Quixo {
 
     public static void main(String[] args) {
 
-        Logger.setLevel(Logger.LOGGER_TRACE);
-        Logger.setVerbosity(Logger.VERBOSE_HIGH);
+        // Logger.setLevel(Logger.LOGGER_TRACE);
+        // Logger.setVerbosity(Logger.VERBOSE_HIGH);
 
         int mode = -1;
          do {

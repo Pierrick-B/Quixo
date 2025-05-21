@@ -4,11 +4,12 @@ import java.util.function.Supplier;
 
 public class Profiler {
     // call with
-    // Profiler.profile(() -> {method ;}) ;
+    // Profiler.profile(() -> method ) ;
     public static <T> T profile(String name, Supplier<T> task) {
         System.out.println("Profiling " + name);
 
         Runtime runtime = Runtime.getRuntime() ;
+        runtime.gc() ;
         long start = System.nanoTime() ;
         long memoryBefore = runtime.totalMemory() - runtime.freeMemory() ;
 
@@ -17,17 +18,21 @@ public class Profiler {
         long end = System.nanoTime() ;
         long memoryAfter = runtime.totalMemory() - runtime.freeMemory();
 
-        long duration = end - start;
-        long memoryUsed = memoryAfter - memoryBefore ;
+        double duration = end - start;
+        double memoryUsed = memoryAfter - memoryBefore ;
 
-        System.out.println("Duration : " + duration / 1000000 + " ms");
+
+        duration = Math.round(duration / 10000);
+        duration /= 100 ;
+
+        System.out.println("Average duration : " + duration + " ms");
         System.out.println("Used memory : " + memoryUsed / 1024 + " KB");
 
         return result ;
     }
 
     // call with
-    // Profiler.profile(taskName, () -> {method ;}, iterations) ;
+    // Profiler.profile(taskName, () -> method , iterations) ;
     public static <T> T profile(String name, Supplier<T> task, int iterations) {
         System.out.println("Profiling : " + name);
         
