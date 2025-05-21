@@ -129,37 +129,22 @@ public class QuixoDecider1 extends Decider {
         }
         List<int[]> listCoord = new ArrayList<>();
         for (List<int[]> row : alignementFound) {
-
-            if(row.get(0)[1]==row.get(1)[1]){
-
-                for(int[] d : row){
-                    for(Point p : validCells){
+            for(int[] d : row){
+                for(Point p : validCells){
+                    if(estColonne(row)){
                         if(d[2]-1==idPlayer && p.getY()==d[0]){
                             listCoord.add(new int[]{(int) p.getX(), (int) p.getY()});
                         }
-                    }
-                }
-
-            }else if(row.get(0)[0]==row.get(1)[0]){
-
-                for(int[] d : row){
-                    for(Point p : validCells){
+                    }else if(estLigne(row)){
                         if(d[2]-1==idPlayer && p.getX()==d[1]){
                             listCoord.add(new int[]{(int) p.getX(), (int) p.getY()});
                         }
-                    }
-                }
-
-            }else if(row.get(2)[1]==row.get(2)[0]){
-
-                for(int[] d : row){
-                    for(Point p : validCells){
+                    }else if(estDiagonne(row)){
                         if(d[2]-1==idPlayer && (p.getY()==d[0] || p.getX()==d[1])){
                             listCoord.add(new int[]{(int) p.getX(), (int) p.getY()});
                         }
                     }
                 }
-
             }
         }
 
@@ -183,29 +168,33 @@ public class QuixoDecider1 extends Decider {
             for(int[] d : row){
                 if(d[2]-1 == idPlayer){
                     for(int[] coord : validCells){
+                        int destX = coord[0];
+                        int destY = coord[1];
+                        int startX = dicePut[0];
+                        int startY = dicePut[1];
 
-                        if(row.get(0)[1]==row.get(1)[1] && dicePut[1]==d[0]){
-                            if(dicePut[0]<d[1] && coord[0]>=d[1] && coord[0]>dicePut[0]){
-                                listCoord.add(new int[]{coord[0], coord[1]});
-                            }else if(dicePut[0]>d[1] && coord[0]<=d[1] && coord[0]<dicePut[0]){
-                                listCoord.add(new int[]{coord[0], coord[1]});
+                        if(estColonne(row) && startY==d[0]){
+                            if(startX<d[1] && destX>=d[1] && destX>startX){
+                                listCoord.add(coord);
+                            }else if(startX>d[1] && destX<=d[1] && destX<startX){
+                                listCoord.add(coord);
                             }
-                        }else if(row.get(0)[0]==row.get(1)[0] && dicePut[0]==d[1]){
-                            if(dicePut[1]<d[0] && coord[1]>=d[0] && coord[1]>dicePut[1]){
-                                listCoord.add(new int[]{coord[0], coord[1]});
-                            }else if(dicePut[1]>d[0] && coord[1]<=d[0] && coord[1]<dicePut[1]){
-                                listCoord.add(new int[]{coord[0], coord[1]});
+                        }else if(estLigne(row) && startX==d[1]){
+                            if(startY<d[0] && destY>=d[0] && destY>startY){
+                                listCoord.add(coord);
+                            }else if(startY>d[0] && destY<=d[0] && destY<startY){
+                                listCoord.add(coord);
                             }
-                        }else if(row.get(2)[1]==row.get(2)[0] && (dicePut[1]==d[0] || dicePut[0]==d[1])){
-                            if(dicePut[1]==d[0] && dicePut[0]<d[1] && coord[0]>=d[1] && coord[0]>dicePut[0]){
-                                listCoord.add(new int[]{coord[0], coord[1]});
-                            }else if(dicePut[1]==d[0] && dicePut[0]>d[1] && coord[0]<=d[1] && coord[0]<dicePut[0]){
-                                listCoord.add(new int[]{coord[0], coord[1]});
+                        }else if(estDiagonne(row)){
+                            if(startY==d[0] && startX<d[1] && destX>=d[1] && destX>startX){
+                                listCoord.add(coord);
+                            }else if(startY==d[0] && startX>d[1] && destX<=d[1] && destX<startX){
+                                listCoord.add(coord);
                             }
-                            if(dicePut[0]==d[1] && dicePut[1]<d[0] && coord[1]>=d[0] && coord[1]>dicePut[1]){
-                                listCoord.add(new int[]{coord[0], coord[1]});
-                            }else if(dicePut[0]==d[1] && dicePut[1]>d[0] && coord[1]<=d[0] && coord[1]<dicePut[1]){
-                                listCoord.add(new int[]{coord[0], coord[1]});
+                            if(startX==d[1] && startY<d[0] && destY>=d[0] && destY>startY){
+                                listCoord.add(coord);
+                            }else if(startX==d[1] && startY>d[0] && destY<=d[0] && destY<startY){
+                                listCoord.add(coord);
                             }
                         }
                     }
@@ -220,6 +209,18 @@ public class QuixoDecider1 extends Decider {
             int random = loto.nextInt(listCoord.size());
             return listCoord.get(random);
         }
+    }
+
+    private boolean estLigne(List<int[]> row) {
+        return row.get(0)[0] == row.get(1)[0];
+    }
+
+    private boolean estColonne(List<int[]> row) {
+        return row.get(0)[1] == row.get(1)[1];
+    }
+
+    private boolean estDiagonne(List<int[]> row) {
+        return row.get(2)[1] == row.get(2)[0];
     }
 
 }
