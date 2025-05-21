@@ -1,6 +1,5 @@
 package model;
 
-import boardifier.model.GameStageModel;
 import boardifier.model.TextElement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
