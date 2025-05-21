@@ -10,6 +10,7 @@ import model.DiceGrid;
 import model.DiceModel;
 import model.QuixoStageModel;
 import util.ConsoleManager;
+import util.Profiler;
 
 import boardifier.control.Decider;
 
