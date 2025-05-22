@@ -80,11 +80,6 @@ public class QuixoStageModel  extends GameStageModel {
                 DiceModel diceRow = (DiceModel) grid.getElement(i, j);
                 listrow.add(diceRow.getFace());
                 DiceModel diceCol = (DiceModel) grid.getElement(j, i);
-                /*if (diceCol == null) {
-                    System.out.println("Attention : diceCol est null à la position [" + i + "," + j + "]");
-                } else {
-                    System.out.println("diceCol à la position [" + i + "," + j + "] : face = " + diceCol.getFace());
-                }*/
                 listcol.add(diceCol.getFace());
             }
             if (checkFace(listrow)) {
