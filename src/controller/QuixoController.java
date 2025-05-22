@@ -150,7 +150,8 @@ public class QuixoController extends Controller {
             }
             return false;
         });
-        grid.pushDice((DiceModel) dice, coorDice[0], coorDice[1], coordinates[0], coordinates[1],this);
+        if (!this.isExit)
+            grid.pushDice((DiceModel) dice, coorDice[0], coorDice[1], coordinates[0], coordinates[1],this);
     }
 
 
