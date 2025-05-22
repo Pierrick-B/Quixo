@@ -205,10 +205,10 @@ public class QuixoDecider2 extends Decider {
     public int evaluate(int[][] simgrid, int playerValue) {
         int score = 0;
 
-        score += evaluateAlignments(simgrid, playerValue) * 10; // Evaluates bot alignments
+        score += evaluateAlignments(simgrid, playerValue) * 6; // Evaluates bot alignments
         score += evaluateStrategicControl(simgrid, playerValue) * 5; // Evaluates edge control
-        score += evaluateExpansion(simgrid, playerValue) * 3; // Evaluates the number of possible moves for the next part of the game for the bot
-        score += evaluateAdverseThreats(simgrid, getAdversaire(playerValue)) * 30; // Evaluates opponent's alignments
+        score += evaluateExpansion(simgrid, playerValue) * 2; // Evaluates the number of possible moves for the next part of the game for the bot
+        score += evaluateAdverseThreats(simgrid, getAdversaire(playerValue)) * 16; // Evaluates opponent's alignments
 
         return score;
     }

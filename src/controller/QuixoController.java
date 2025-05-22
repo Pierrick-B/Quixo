@@ -156,6 +156,9 @@ public class QuixoController extends Controller {
 
     public void endOfTurn() {
         model.setNextPlayer();
+        Player p = model.getCurrentPlayer();
+        QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
+        stageModel.getPlayerName().setText(p.getName());
     }
 
     private int[] getUserInput(Player currentPlayer, String prompt, InputValidator validator) {
