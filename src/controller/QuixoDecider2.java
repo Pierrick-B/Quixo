@@ -109,7 +109,7 @@ public class QuixoDecider2 extends Decider {
      * Generates a random valid move to add variety during early gameplay
      * @return ActionList containing the random move actions
      */
-    private ActionList playRandomMove() {
+    public ActionList playRandomMove() {
         List<Point> validCells = grid.computeValidCells();
         int random1 = loto.nextInt(validCells.size());
         int[] coorDice = {validCells.get(random1).x, validCells.get(random1).y};
@@ -132,7 +132,7 @@ public class QuixoDecider2 extends Decider {
      * @param grid The original DiceGrid
      * @return A 2D integer array representing the grid
      */
-    private int[][] copySimpleGrid(DiceGrid grid) {
+    public int[][] copySimpleGrid(DiceGrid grid) {
         int[][] simple = new int[5][5];
         for (int y = 0; y < 5; y++) {
             for (int x = 0; x < 5; x++) {
@@ -154,7 +154,7 @@ public class QuixoDecider2 extends Decider {
      * @param yDest Y-coordinate of the destination position
      * @param joueur The player making the move (1=X, 2=O)
      */
-    private void applySimpleMove(int[][] grid, int xOrig, int yOrig, int xDest, int yDest, int joueur) {
+    public void applySimpleMove(int[][] grid, int xOrig, int yOrig, int xDest, int yDest, int joueur) {
         int val = joueur;
 
         // Remove the dice from its original position
@@ -204,7 +204,7 @@ public class QuixoDecider2 extends Decider {
      * @param playerValue The player's value
      * @return An integer score for the position
      */
-    private int evaluate(int[][] simgrid, int playerValue) {
+    public int evaluate(int[][] simgrid, int playerValue) {
         int score = 0;
 
         score += evaluateAlignments(simgrid, playerValue) * 10; // Evaluates bot alignments
@@ -221,7 +221,7 @@ public class QuixoDecider2 extends Decider {
      * @param playerValue The player's value
      * @return Score based on alignments
      */
-    private int evaluateAlignments(int[][] simgrid, int playerValue) {
+    public int evaluateAlignments(int[][] simgrid, int playerValue) {
         int score = 0;
         score += evaluateLines(simgrid, playerValue, true); // Rows
         score += evaluateLines(simgrid, playerValue, false); // Columns
@@ -236,7 +236,7 @@ public class QuixoDecider2 extends Decider {
      * @param playerValue The player's value
      * @return Score based on strategic position control
      */
-    private int evaluateStrategicControl(int[][] simgrid, int playerValue) {
+    public int evaluateStrategicControl(int[][] simgrid, int playerValue) {
         int score = 0;
         int[][] coinPositions = {{0,0}, {0,4}, {4,0}, {4,4}};
         for (int i = 0; i < coinPositions.length; i++) {
@@ -263,7 +263,7 @@ public class QuixoDecider2 extends Decider {
      * @param playerValue The player's value
      * @return Score for the border cell
      */
-    private int evaluateBorderCell(int[][] grid, int row, int col, int playerValue) {
+    public int evaluateBorderCell(int[][] grid, int row, int col, int playerValue) {
         int v = grid[row][col];
         if (v == playerValue + 1)
             return 15; // Increases the score if the bot has edges
@@ -277,7 +277,7 @@ public class QuixoDecider2 extends Decider {
      * @param playerValue The player's value
      * @return Score based on potential for expansion
      */
-    private int evaluateExpansion(int[][] simgrid, int playerValue) {
+    public int evaluateExpansion(int[][] simgrid, int playerValue) {
         int score = 0;
         int accessibleNeutral = 0;
         int accessibleOwn = 0;
@@ -303,7 +303,7 @@ public class QuixoDecider2 extends Decider {
      * @param adversaire The opponent's value
      * @return Negative score representing opponent's threats
      */
-    private int evaluateAdverseThreats(int[][] simgrid, int adversaire) {
+    public int evaluateAdverseThreats(int[][] simgrid, int adversaire) {
         int threatsScore = 0;
         threatsScore -= evaluateLines(simgrid, adversaire, true); // Rows
         threatsScore -= evaluateLines(simgrid, adversaire, false); // Columns
@@ -317,7 +317,7 @@ public class QuixoDecider2 extends Decider {
      * @param playerValue The current player's value
      * @return The opponent's player value
      */
-    private int getAdversaire(int playerValue) {
+    public int getAdversaire(int playerValue) {
         if (playerValue == DiceModel.O_DICE)
             return DiceModel.X_DICE;
         else if (playerValue == DiceModel.X_DICE)
@@ -332,7 +332,7 @@ public class QuixoDecider2 extends Decider {
      * @param counts Array containing [playerCount, emptyCount, opponentCount]
      * @return Score based on the piece counts
      */
-    private int countsToScore(int[] counts) {
+    public int countsToScore(int[] counts) {
 
         int playerCount = counts[0];
         int emptyCount = counts[1];
@@ -363,7 +363,7 @@ public class QuixoDecider2 extends Decider {
      * @param isRow True to evaluate rows, false to evaluate columns
      * @return Maximum score from all rows or columns
      */
-    private int evaluateLines(int[][] simgrid, int playerValue, boolean isRow) {
+    public int evaluateLines(int[][] simgrid, int playerValue, boolean isRow) {
         int maxScore = 0;
         for (int i = 0; i < 5; i++) {
             int playerCount = 0;
@@ -399,7 +399,7 @@ public class QuixoDecider2 extends Decider {
      * @param playerValue The player's value
      * @return Maximum score from the two diagonals
      */
-    private int evaluateDiagonals(int[][] simgrid, int playerValue) {
+    public int evaluateDiagonals(int[][] simgrid, int playerValue) {
         int maxScore = 0;
         // Diagonal from top left to bottom right
         int playerCount1 = 0, emptyCount1 = 0, opponentCount1 = 0;
