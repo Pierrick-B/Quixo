@@ -92,10 +92,10 @@ public class QuixoDecider1 extends Decider {
                 listrow.add(new int[]{i, j, ((DiceModel) grid.getElement(i, j)).getFace().ordinal()});
                 listcol.add(new int[]{j, i, ((DiceModel) grid.getElement(j, i)).getFace().ordinal()});
             }
-            if (checkAlignement(listrow)==3) {
+            if (checkAlignement(listrow)>=3) {
                 alignementFound.add(listrow);
             }
-            if (checkAlignement(listcol)==3) {
+            if (checkAlignement(listcol)>=3) {
                 alignementFound.add(listcol);
             }
         }
