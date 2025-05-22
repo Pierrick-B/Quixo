@@ -37,7 +37,7 @@ public class QuixoDecider1 extends Decider {
 
         // phase 1
         List<Point> validCells = grid.computeValidCells();
-        List<List<int[]>> alignementFound = searchAlignementAdverse();
+        List<List<int[]>> alignementFound = searchOponentAlignement();
 
         if(alignementFound.size() > 0) {
             int[] coordPutDice = findPutDice(alignementFound, validCells);
@@ -75,7 +75,7 @@ public class QuixoDecider1 extends Decider {
         return actions;
     }
 
-    private List<List<int[]>> searchAlignementAdverse(){
+    private List<List<int[]>> searchOponentAlignement(){
         List<List<int[]>> alignementFound = new ArrayList<>();
 
         List<int[]> diagonal1= new ArrayList<>();
@@ -125,15 +125,15 @@ public class QuixoDecider1 extends Decider {
         for (List<int[]> row : alignementFound) {
             for(int[] d : row){
                 for(Point p : validCells){
-                    if(estColonne(row)){
+                    if(isCol(row)){
                         if(d[2]-1==idPlayer && p.getY()==d[0]){
                             listCoord.add(new int[]{(int) p.getX(), (int) p.getY()});
                         }
-                    }else if(estLigne(row)){
+                    }else if(isRow(row)){
                         if(d[2]-1==idPlayer && p.getX()==d[1]){
                             listCoord.add(new int[]{(int) p.getX(), (int) p.getY()});
                         }
-                    }else if(estDiagonale(row)){
+                    }else if(isDiagonal(row)){
                         if(d[2]-1==idPlayer && (p.getY()==d[0] || p.getX()==d[1])){
                             listCoord.add(new int[]{(int) p.getX(), (int) p.getY()});
                         }
@@ -164,17 +164,17 @@ public class QuixoDecider1 extends Decider {
                         int startX = dicePut[0];
                         int startY = dicePut[1];
 
-                        if(estColonne(row) && startY==d[0]){
+                        if(isCol(row) && startY==d[0]){
                             if((startX<d[1] && destX>=d[1] && destX>startX) ||
                                (startX>d[1] && destX<=d[1] && destX<startX)){
                                 listCoord.add(coord);
                             }
-                        }else if(estLigne(row) && startX==d[1]){
+                        }else if(isRow(row) && startX==d[1]){
                             if((startY<d[0] && destY>=d[0] && destY>startY) ||
                                (startY>d[0] && destY<=d[0] && destY<startY)){
                                 listCoord.add(coord);
                             }
-                        }else if(estDiagonale(row)){
+                        }else if(isDiagonal(row)){
                             if((startY==d[0] && startX<d[1] && destX>=d[1] && destX>startX) ||
                                (startY==d[0] && startX>d[1] && destX<=d[1] && destX<startX) ||
                                (startX==d[1] && startY<d[0] && destY>=d[0] && destY>startY) ||
@@ -196,15 +196,15 @@ public class QuixoDecider1 extends Decider {
         }
     }
 
-    private boolean estLigne(List<int[]> row) {
+    private boolean isRow(List<int[]> row) {
         return row.get(0)[0] == row.get(1)[0];
     }
 
-    private boolean estColonne(List<int[]> row) {
+    private boolean isCol(List<int[]> row) {
         return row.get(0)[1] == row.get(1)[1];
     }
 
-    private boolean estDiagonale(List<int[]> row) {
+    private boolean isDiagonal(List<int[]> row) {
         return row.get(2)[1] == row.get(2)[0];
     }
 
