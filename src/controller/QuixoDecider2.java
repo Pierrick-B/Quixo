@@ -195,8 +195,6 @@ public class QuixoDecider2 extends Decider {
         }
     }
 
-
-
     /**
      * Evaluates a potential board state and returns a score
      * Higher scores indicate more favorable positions
@@ -340,7 +338,7 @@ public class QuixoDecider2 extends Decider {
         int score = 0;
 
         if (playerCount == 5) {
-            score += 1000000000; // Winning move above all
+            score += 10000000; // Winning move above all
         }
         else if (opponentCount == 0) {
             score += playerCount * playerCount * 20; // Line score without opponent's dice

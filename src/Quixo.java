@@ -13,9 +13,8 @@ import java.io.IOException;
 public class Quixo {
 
     public static void main(String[] args) {
-
-        // Logger.setLevel(Logger.LOGGER_TRACE);
-        // Logger.setVerbosity(Logger.VERBOSE_HIGH);
+        Logger.setLevel(Logger.LOGGER_TRACE);
+        Logger.setVerbosity(Logger.VERBOSE_HIGH);
 
         int mode = -1;
          do {
@@ -35,28 +34,8 @@ public class Quixo {
              }
         } while (mode==-1 || mode<0 || mode>2);
 
-        int[] botMode=new int[mode];
-
-        for (int i = 0; i < botMode.length; i++) {
-            botMode[i] = -1 ;
-            do {
-                try {
-                    System.out.println("Please choose the bot "+ (i+1) +" mode : ");
-                    System.out.println("0 - Bot 1");
-                    System.out.println("1 - Bot 2");
-                    String prompt = ConsoleManager.consoleIn.readLine();
-                    try {
-                        botMode[i] = Integer.parseInt(prompt);
-                    } catch (NumberFormatException e) {
-                        botMode[i] = -1;
-                    }
-                } catch (IOException e) {
-                    System.out.println("An error occurred while reading input. Please try again.");
-                }
-            }while(botMode[i] > 1 || botMode[i] < 0);
-        }
-
         String[] playerName=new String[2-mode];
+        int[] botMode=new int[mode];
 
         for (int i = 0; i < playerName.length; i++) {
             playerName[i] = "" ;
@@ -76,6 +55,25 @@ public class Quixo {
             }while(playerName[i].equals("") || sameName);
         }
 
+        for (int i = 0; i < botMode.length; i++) {
+            botMode[i] = -1 ;
+            do {
+                try {
+                    System.out.println("Please choose the bot "+ (i+1) +" mode : ");
+                    System.out.println("0 - Easy bot");
+                    System.out.println("1 - Hard bot");
+                    String prompt = ConsoleManager.consoleIn.readLine();
+                    try {
+                        botMode[i] = Integer.parseInt(prompt);
+                    } catch (NumberFormatException e) {
+                        botMode[i] = -1;
+                    }
+                } catch (IOException e) {
+                    System.out.println("An error occurred while reading input. Please try again.");
+                }
+            }while(botMode[i] > 1 || botMode[i] < 0);
+        }
+
         Model model = new Model();
         if (mode == 0) {
             model.addHumanPlayer(playerName[0]);
@@ -92,6 +90,7 @@ public class Quixo {
         StageFactory.registerModelAndView("Quixo", "model.QuixoStageModel", "view.QuixoStageView");
         View quixoView = new View(model);
         QuixoController control = new QuixoController(model,quixoView);
+        control.addBotMode(botMode);
         control.setFirstStageName("Quixo");
         try {
             control.startGame();
