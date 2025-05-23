@@ -1,19 +1,15 @@
 package controller;
 
 import boardifier.control.ActionFactory;
-import boardifier.control.ActionPlayer;
 import boardifier.control.Controller;
 import boardifier.control.Decider;
-import boardifier.model.GameStageModel;
 import boardifier.model.Model;
-import boardifier.model.Player;
 import boardifier.model.action.ActionList;
 import model.DiceGrid;
 import model.DiceModel;
 import model.QuixoStageModel;
 
 import java.awt.*;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Random;
@@ -208,7 +204,7 @@ public class QuixoDecider2 extends Decider {
         score += evaluateAlignments(simgrid, playerValue) * 6; // Evaluates bot alignments
         score += evaluateStrategicControl(simgrid, playerValue) * 5; // Evaluates edge control
         score += evaluateExpansion(simgrid, playerValue) * 2; // Evaluates the number of possible moves for the next part of the game for the bot
-        score += evaluateAdverseThreats(simgrid, getAdversaire(playerValue)) * 16; // Evaluates opponent's alignments
+        score += evaluateAdverseThreats(simgrid, getOpponent(playerValue)) * 16; // Evaluates opponent's alignments
 
         return score;
     }
@@ -315,7 +311,7 @@ public class QuixoDecider2 extends Decider {
      * @param playerValue The current player's value
      * @return The opponent's player value
      */
-    public int getAdversaire(int playerValue) {
+    public int getOpponent(int playerValue) {
         if (playerValue == DiceModel.O_DICE)
             return DiceModel.X_DICE;
         else if (playerValue == DiceModel.X_DICE)

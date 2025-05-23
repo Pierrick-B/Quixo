@@ -37,10 +37,10 @@ public class QuixoDecider1 extends Decider {
 
         // phase 1
         List<Point> validCells = grid.computeValidCells();
-        List<List<int[]>> alignementFound = searchOponentAlignement();
+        List<List<int[]>> alignmentFound = searchOpponentAlignment();
 
-        if(alignementFound.size() > 0) {
-            int[] coordPutDice = findPutDice(alignementFound, validCells);
+        if(alignmentFound.size() > 0) {
+            int[] coordPutDice = findPutDice(alignmentFound, validCells);
             p1X = coordPutDice[0];
             p1Y = coordPutDice[1];
             stratOn = true;
@@ -59,7 +59,7 @@ public class QuixoDecider1 extends Decider {
         List<int[]> allValidPositions = grid.possiblePosition(dice, coorDice, false);
 
         if(stratOn) {
-            int[] coordPushDice = findPushDice(alignementFound, allValidPositions, coorDice);
+            int[] coordPushDice = findPushDice(alignmentFound, allValidPositions, coorDice);
             p2X = coordPushDice[0];
             p2Y = coordPushDice[1];
         }else{
@@ -75,8 +75,8 @@ public class QuixoDecider1 extends Decider {
         return actions;
     }
 
-    private List<List<int[]>> searchOponentAlignement(){
-        List<List<int[]>> alignementFound = new ArrayList<>();
+    private List<List<int[]>> searchOpponentAlignment(){
+        List<List<int[]>> alignmentFound = new ArrayList<>();
 
         List<int[]> diagonal1= new ArrayList<>();
         List<int[]> diagonal2 = new ArrayList<>();
@@ -92,23 +92,23 @@ public class QuixoDecider1 extends Decider {
                 listrow.add(new int[]{i, j, ((DiceModel) grid.getElement(i, j)).getFace().ordinal()});
                 listcol.add(new int[]{j, i, ((DiceModel) grid.getElement(j, i)).getFace().ordinal()});
             }
-            if (checkAlignement(listrow)>=3) {
-                alignementFound.add(listrow);
+            if (checkAlignment(listrow)>=3) {
+                alignmentFound.add(listrow);
             }
-            if (checkAlignement(listcol)>=3) {
-                alignementFound.add(listcol);
+            if (checkAlignment(listcol)>=3) {
+                alignmentFound.add(listcol);
             }
         }
 
         //diagonals
-        if (checkAlignement(diagonal1)==4)
-            alignementFound.add(diagonal1);
-        if (checkAlignement(diagonal2)==4)
-            alignementFound.add(diagonal2);
-        return alignementFound;
+        if (checkAlignment(diagonal1)==4)
+            alignmentFound.add(diagonal1);
+        if (checkAlignment(diagonal2)==4)
+            alignmentFound.add(diagonal2);
+        return alignmentFound;
     }
 
-    public int checkAlignement(List<int[]> row){
+    public int checkAlignment(List<int[]> row){
         int counter = 0;
         int idPlayer = 1 - model.getIdPlayer();
         for(int[] d : row){
@@ -119,10 +119,10 @@ public class QuixoDecider1 extends Decider {
         return counter;
     }
 
-    public int[] findPutDice(List<List<int[]>> alignementFound, List<Point> validCells){
+    public int[] findPutDice(List<List<int[]>> alignmentFound, List<Point> validCells){
         int idPlayer = 1 - model.getIdPlayer();
         List<int[]> listCoord = new ArrayList<>();
-        for (List<int[]> row : alignementFound) {
+        for (List<int[]> row : alignmentFound) {
             for(int[] d : row){
                 for(Point p : validCells){
                     if(isCol(row)){
@@ -152,10 +152,10 @@ public class QuixoDecider1 extends Decider {
 
     }
 
-    public int[] findPushDice(List<List<int[]>> alignementFound, List<int[]> validCells, int[] dicePut){
+    public int[] findPushDice(List<List<int[]>> alignmentFound, List<int[]> validCells, int[] dicePut){
         List<int[]> listCoord = new ArrayList<>();
         int idPlayer = 1 - model.getIdPlayer();
-        for (List<int[]> row : alignementFound) {
+        for (List<int[]> row : alignmentFound) {
             for(int[] d : row){
                 if(d[2]-1 == idPlayer){
                     for(int[] coord : validCells){
