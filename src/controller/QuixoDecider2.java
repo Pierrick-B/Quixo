@@ -204,7 +204,7 @@ public class QuixoDecider2 extends Decider {
         score += evaluateAlignments(simgrid, playerValue) * 6; // Evaluates bot alignments
         score += evaluateStrategicControl(simgrid, playerValue) * 5; // Evaluates edge control
         score += evaluateExpansion(simgrid, playerValue) * 2; // Evaluates the number of possible moves for the next part of the game for the bot
-        score += evaluateAdverseThreats(simgrid, getOpponent(playerValue)) * 16; // Evaluates opponent's alignments
+        score += evaluateOpponentThreats(simgrid, getOpponent(playerValue)) * 16; // Evaluates opponent's alignments
 
         return score;
     }
@@ -297,7 +297,7 @@ public class QuixoDecider2 extends Decider {
      * @param adversaire The opponent's value
      * @return Negative score representing opponent's threats
      */
-    public int evaluateAdverseThreats(int[][] simgrid, int adversaire) {
+    public int evaluateOpponentThreats(int[][] simgrid, int adversaire) {
         int threatsScore = 0;
         threatsScore -= evaluateLines(simgrid, adversaire, true); // Rows
         threatsScore -= evaluateLines(simgrid, adversaire, false); // Columns
