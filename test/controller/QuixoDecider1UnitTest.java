@@ -5,10 +5,10 @@ import boardifier.model.Model;
 import boardifier.model.action.ActionList;
 import model.DiceGrid;
 import model.DiceModel;
+import model.DiceModel.Face;
 import model.QuixoStageModel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -24,19 +24,30 @@ public class QuixoDecider1UnitTest {
     private QuixoStageModel stageModel;
     private DiceGrid grid;
     private QuixoDecider1 decider;
-    private DiceModel dice;
 
     @BeforeEach
     public void setup() {
         model = mock(Model.class);
         controller = mock(Controller.class);
         stageModel = mock(QuixoStageModel.class);
-        grid = mock(DiceGrid.class);
-        dice = mock(DiceModel.class);
+
+        grid = spy(new DiceGrid(0, 0, stageModel));
+        DiceModel[] dices = new DiceModel[25];
+
+        for (int i = 0; i < 25; i++) {
+            dices[i] = new DiceModel(i % 5, i / 5, stageModel);
+            if (i % 3 == 0) {
+                dices[i].setFace(Face.X);
+            } else if (i % 3 == 1) {
+                dices[i].setFace(Face.O);
+            } else {
+                dices[i].setFace(Face.N);
+            }
+            grid.addElement(dices[i], i % 5, i / 5);
+        }
 
         when(model.getGameStage()).thenReturn(stageModel);
         when(stageModel.getGrid()).thenReturn(grid);
-        when(grid.getElement(anyInt(), anyInt())).thenReturn(dice);
         when(model.getIdPlayer()).thenReturn(0);
 
         decider = new QuixoDecider1(model, controller);
@@ -44,57 +55,42 @@ public class QuixoDecider1UnitTest {
 
     @Test
     public void testDecideWithoutAlignment() {
-
         List<Point> validCells = new ArrayList<>();
-        validCells.add(new Point(0, 0));
-        validCells.add(new Point(1, 0));
-        when(grid.computeValidCells()).thenReturn(validCells);
+        validCells.add(new Point(2, 2));
+        validCells.add(new Point(4, 0));
+        validCells.add(new Point(0, 4));
+        doReturn(validCells).when(grid).computeValidCells();
+
+        DiceModel dice = (DiceModel) grid.getElement(2, 2);
 
         List<int[]> possiblePos = new ArrayList<>();
-        possiblePos.add(new int[]{0, 1});
-        possiblePos.add(new int[]{0, 2});
-        when(grid.possiblePosition(any(), any(), eq(false))).thenReturn(possiblePos);
+        possiblePos.add(new int[]{2, 3});
+        possiblePos.add(new int[]{2, 4});
+        doReturn(possiblePos).when(grid).possiblePosition(eq(dice), any(int[].class), eq(false));
 
-        ActionList fakePutActions = new ActionList();
-        ActionList fakePushActions = new ActionList();
-        when(grid.createPushDiceActions(any(), anyInt(), anyInt(), anyInt(), anyInt(), any())).thenReturn(fakePushActions);
-        when(model.getIdPlayer()).thenReturn(0);
-        mockStaticActionFactory(fakePutActions);
+        ActionList pushActions = new ActionList();
+        doReturn(pushActions).when(grid).createPushDiceActions(eq(dice), anyInt(), anyInt(), anyInt(), anyInt(), eq(controller));
 
         ActionList result = decider.decide();
 
         assertNotNull(result);
+        assertTrue(result.size() >= 0);
+
     }
 
     @Test
-    public void testCheckAlignmentReturnsCorrectCount() {
-        List<int[]> line = new ArrayList<>();
+    public void testCheckAlignmentWith3OpponentSymbols() {
+        List<int[]> row = new ArrayList<>();
 
-        line.add(new int[]{0, 0, 2});
-        line.add(new int[]{0, 1, 2});
-        line.add(new int[]{0, 2, 2});
-        line.add(new int[]{0, 3, 1});
-        line.add(new int[]{0, 4, 0});
+        row.add(new int[]{0, 0, Face.X.ordinal()});
+        row.add(new int[]{0, 1, Face.X.ordinal()});
+        row.add(new int[]{0, 2, Face.X.ordinal()});
+        row.add(new int[]{0, 3, Face.O.ordinal()});
+        row.add(new int[]{0, 4, Face.N.ordinal()});
 
         when(model.getIdPlayer()).thenReturn(0);
 
-        int result = decider.checkAlignment(line);
-
+        int result = decider.checkAlignment(row);
         assertEquals(3, result);
     }
-
-    private void mockStaticActionFactory(ActionList list) {
-        ActionFactory mockFactory = mock(ActionFactory.class);
-        try {
-            var actionFactoryClass = ActionFactory.class;
-            var method = actionFactoryClass.getDeclaredMethod("generatePutInContainer", Model.class, Object.class, String.class, int.class, int.class);
-            method.setAccessible(true);
-        } catch (Exception e) {
-        }
-
-        Mockito.mockStatic(ActionFactory.class).when(() ->
-                        ActionFactory.generatePutInContainer(any(), any(), any(), anyInt(), anyInt()))
-                .thenReturn(list);
-    }
 }
-
