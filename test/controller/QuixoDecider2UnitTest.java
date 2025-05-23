@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import boardifier.model.Model;
 import model.DiceGrid;
 import model.DiceModel;
+import model.QuixoStageModel;
 
 import static org.mockito.Mockito.*;
 
@@ -142,6 +143,34 @@ public class QuixoDecider2UnitTest {
     }
 
     @Test
+    public void testApplySimpleMoveHorizontalLeft() {
+        int[][] grid = {
+            {0, 0, 0, 0, 1},
+            {0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0}
+        };
+        decider.applySimpleMove(grid, 4, 0, 0, 0, 1);
+        Assertions.assertEquals(1, grid[0][0]);
+        Assertions.assertEquals(0, grid[0][4]);
+    }
+
+    @Test
+    public void testApplySimpleMoveVerticalUp() {
+        int[][] grid = {
+            {0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0},
+            {0, 0, 0, 0, 0},
+            {1, 0, 0, 0, 0}
+        };
+        decider.applySimpleMove(grid, 0, 4, 0, 0, 1);
+        Assertions.assertEquals(1, grid[0][0]);
+        Assertions.assertEquals(0, grid[4][0]);
+    }
+
+    @Test
     public void testEvaluateStrategicControl() {
         int[][] grid = new int[5][5];
         grid[0][0] = 2; // O_DICE
@@ -182,4 +211,6 @@ public class QuixoDecider2UnitTest {
         // On vérifie simplement que la méthode retourne un score (pas d'exception)
         Assertions.assertTrue(Integer.class.isInstance(score));
     }
+
+    
 }
