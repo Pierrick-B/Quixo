@@ -70,7 +70,7 @@ public class DiceGridUnitTest {
         boolean[][] reachable = spyGrid.getReachableCells();
 
         assertTrue(reachable[1][1]);
-        assertTrue(reachable[3][2]);
+        assertTrue(reachable[2][3]);
     }
 
     @Test

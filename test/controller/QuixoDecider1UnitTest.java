@@ -1,5 +1,6 @@
 package controller;
 
+import boardifier.control.ActionFactory;
 import boardifier.control.Controller;
 import boardifier.model.Model;
 import boardifier.model.action.ActionList;
