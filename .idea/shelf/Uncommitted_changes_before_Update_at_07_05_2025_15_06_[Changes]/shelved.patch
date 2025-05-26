@@ -1,0 +1,335 @@
+Index: src/controller/QuixoController.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package controller;\r\n\r\nimport boardifier.control.ActionFactory;\r\nimport boardifier.control.ActionPlayer;\r\nimport boardifier.control.Controller;\r\nimport boardifier.model.*;\r\nimport boardifier.model.action.ActionList;\r\nimport boardifier.model.action.GameAction;\r\nimport boardifier.view.View;\r\nimport model.DiceGrid;\r\nimport model.DiceModel;\r\nimport model.QuixoStageModel;\r\n\r\nimport java.io.IOException;\r\nimport java.sql.Array;\r\nimport java.sql.SQLOutput;\r\nimport java.util.ArrayList;\r\nimport java.util.Arrays;\r\nimport java.util.List;\r\nimport java.util.Scanner;\r\n\r\npublic class QuixoController extends Controller {\r\n\r\n    private int[] coorDice = new int[2];\r\n    QuixoStageModel gameStage;\r\n    DiceGrid grid;\r\n\r\n    public QuixoController(Model model, View view) {\r\n        super(model, view);\r\n    }\r\n\r\n    @Override\r\n    public void stageLoop() {\r\n        update();\r\n        while (!model.isEndStage()) {\r\n            gameStage = (QuixoStageModel) model.getGameStage();\r\n            grid = (DiceGrid) gameStage.getGrid();\r\n\r\n            GameElement dice = playTurn();\r\n            List<int[]> listPossible = possiblePosition(dice);\r\n            update();\r\n            secondPlayTurn(model.getCurrentPlayer(), listPossible, dice);\r\n            endOfTurn();\r\n            update();\r\n            gameStage.computePartyResult();\r\n\r\n        }\r\n        endGame();\r\n    }\r\n\r\n    public boolean isPlayable(int[] coordinates) {\r\n        grid.setValidCells();\r\n        return grid.canReachCell(coordinates[0], coordinates[1]);\r\n    }\r\n\r\n    private GameElement playTurn() {\r\n        Player currentPlayer = model.getCurrentPlayer();\r\n        GameElement dice = null;\r\n        if (currentPlayer.getType() == Player.HUMAN) {\r\n            dice = analyseAndPlay(currentPlayer);\r\n        } else {\r\n            QuixoDecider decider = new QuixoDecider(model, this);\r\n            ActionPlayer play = new ActionPlayer(model, this, decider, null);\r\n            play.start();\r\n        }\r\n        return dice;\r\n    }\r\n\r\n    private GameElement analyseAndPlay(Player currentPlayer) {\r\n        coorDice = getUserInput(currentPlayer, \" > \", this::isPlayable);\r\n        DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);\r\n        ActionList actions = ActionFactory.generatePutInContainer(model, dice, \"Quixo\", coorDice[1], coorDice[0]);\r\n        actions.setDoEndOfTurn(true);\r\n        ActionPlayer play = new ActionPlayer(model, this, actions);\r\n        play.start();\r\n        dice.setVisible(false);\r\n        return dice;\r\n    }\r\n\r\n    private int[] moveToCoordinates(String move) {\r\n        int[] coordinates = new int[2];\r\n        coordinates[0] = -1; // Valeurs par défaut pour\r\n        coordinates[1] = -1; // gérer les cas d'erreurs\r\n\r\n        if (move == null || move.length() != 2) {\r\n            return coordinates; // -> Affichage de : \"Illegal move ! Please retry\"\r\n        }\r\n\r\n        char firstChar = move.charAt(0);\r\n        char secondChar = move.charAt(1);\r\n\r\n        if (firstChar >= 'A' && firstChar <= 'E') {\r\n            coordinates[0] = firstChar - 'A';\r\n        } else if (firstChar >= 'a' && firstChar <= 'e') {\r\n            coordinates[0] = firstChar - 'a';\r\n        }\r\n\r\n        if (secondChar >= '1' && secondChar <= '5') {\r\n            coordinates[1] = Character.getNumericValue(secondChar) - 1;\r\n        }\r\n\r\n        return coordinates;\r\n    }\r\n\r\n    public List<int[]> possiblePosition(GameElement d) {\r\n        List<int[]> listPossible = new ArrayList<>();\r\n\r\n        int x = coorDice[0];\r\n        int y = coorDice[1];\r\n        System.out.println(x + \" \" + y);\r\n        if (x != 0) {\r\n            listPossible.add(new int[]{0, y});\r\n        }\r\n        if (x != 4) {\r\n            listPossible.add(new int[]{4, y});\r\n        }\r\n        if (y != 0) {\r\n            listPossible.add(new int[]{x, 0});\r\n        }\r\n        if (y != 4) {\r\n            listPossible.add(new int[]{x, 4});\r\n        }\r\n        changeColor(true, listPossible);\r\n        return listPossible;\r\n    }\r\n\r\n    public void changeColor(boolean bool, List<int[]> list){\r\n        for (int[] coord : list) {\r\n            DiceModel dice = (DiceModel) grid.getElement(coord[1], coord[0]);\r\n            dice.setJouable(bool);\r\n        }\r\n    }\r\n\r\n    public void secondPlayTurn(Player currentPlayer, List<int[]> list, GameElement dice) {\r\n        changeColor(false, list);\r\n        int[] coordinates = getUserInput(currentPlayer, \" where > \", coords -> {\r\n            for (int[] tab : list) {\r\n                if (Arrays.equals(tab, coords)) {\r\n                    return true;\r\n                }\r\n            }\r\n            return false;\r\n        });\r\n        pushDice((DiceModel) dice, coordinates[0], coordinates[1]);\r\n    }\r\n\r\n    public void pushDice(DiceModel dice, int x, int y) {\r\n        double videX = (dice.getX()-2)/4 ;\r\n        double videY = (dice.getY()-2)/2 ;\r\n\r\n        \r\n\r\n        ActionList listeActions = new ActionList() ;\r\n\r\n        if (videX < x) {\r\n            for (int i = (int)videX; i <= x-1; i++) {\r\n                DiceModel diceBoard = (DiceModel) grid.getElement(y, i+1) ;\r\n                listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, \"dicegrid\", y, i)) ;\r\n            }\r\n        }\r\n        else if (videX > x) {\r\n            for (int i = (int)videX; i >= x+1; i--) {\r\n                DiceModel diceBoard = (DiceModel) grid.getElement(y, i-1) ;\r\n                listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, \"dicegrid\", y, i)) ;\r\n            }\r\n        }\r\n        else if (videY < y) {\r\n            for (int i = (int)videY; i <= y-1; i++) {\r\n                DiceModel diceBoard = (DiceModel) grid.getElement(i+1, x) ;\r\n                listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, \"dicegrid\", i, x)) ;\r\n            }\r\n        }\r\n        else if (videY > y) {\r\n            for (int i = (int)videY; i >= y+1; i--) {\r\n                DiceModel diceBoard = (DiceModel) grid.getElement(i-1, x) ;\r\n                listeActions.addAll(ActionFactory.generatePutInContainer(model, diceBoard, \"dicegrid\", i, x)) ;\r\n            }\r\n        }\r\n        else {System.out.println(\"probleme\");}\r\n\r\n        System.out.println(model.getIdPlayer());\r\n\r\n        if (model.getIdPlayer() == DiceModel.O_DICE)\r\n            dice.setFace(DiceModel.Face.O) ;\r\n        else if (model.getIdPlayer() == DiceModel.X_DICE)\r\n            dice.setFace(DiceModel.Face.X) ;\r\n\r\n        listeActions.addAll(ActionFactory.generatePutInContainer(model, dice, \"dicegrid\", y, x)) ;\r\n\r\n        ActionPlayer actionPlayer = new ActionPlayer(model, this, listeActions) ;\r\n\r\n        \r\n        actionPlayer.start() ;\r\n    }\r\n\r\n    public void endOfTurn() {\r\n        model.setNextPlayer();\r\n    }\r\n\r\n    private int[] getUserInput(Player currentPlayer, String prompt, InputValidator validator) {\r\n        Scanner scanner = new Scanner(System.in);\r\n        int[] coordinates = null;\r\n        boolean moveOK = false;\r\n\r\n        while (!moveOK) {\r\n            System.out.print(currentPlayer.getName() + prompt);\r\n            String move = scanner.nextLine();\r\n            coordinates = moveToCoordinates(move);\r\n            moveOK = validator.isValid(coordinates);\r\n            if (!moveOK) {\r\n                System.out.println(\"Illegal move ! Please retry\");\r\n            }\r\n        }\r\n\r\n        return coordinates;\r\n    }\r\n\r\n    private interface InputValidator {\r\n        boolean isValid(int[] coordinates);\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/controller/QuixoController.java b/src/controller/QuixoController.java
+--- a/src/controller/QuixoController.java	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/src/controller/QuixoController.java	(date 1746620076967)
+@@ -10,8 +10,11 @@
+ import model.DiceGrid;
+ import model.DiceModel;
+ import model.QuixoStageModel;
++import util.ConsoleManager;
+ 
++import java.io.BufferedReader;
+ import java.io.IOException;
++import java.io.InputStreamReader;
+ import java.sql.Array;
+ import java.sql.SQLOutput;
+ import java.util.ArrayList;
+@@ -198,17 +201,20 @@
+     }
+ 
+     private int[] getUserInput(Player currentPlayer, String prompt, InputValidator validator) {
+-        Scanner scanner = new Scanner(System.in);
+         int[] coordinates = null;
+         boolean moveOK = false;
+ 
+         while (!moveOK) {
+-            System.out.print(currentPlayer.getName() + prompt);
+-            String move = scanner.nextLine();
+-            coordinates = moveToCoordinates(move);
+-            moveOK = validator.isValid(coordinates);
+-            if (!moveOK) {
+-                System.out.println("Illegal move ! Please retry");
++            try {
++                System.out.print(currentPlayer.getName() + prompt);
++                String move = ConsoleManager.consoleIn.readLine();
++                coordinates = moveToCoordinates(move);
++                moveOK = validator.isValid(coordinates);
++                if (!moveOK) {
++                    System.out.println("Illegal move ! Please retry");
++                }
++            } catch (IOException e) {
++                System.out.println("An error occurred while reading input. Please try again.");
+             }
+         }
+ 
+Index: src/Quixo.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import boardifier.control.Logger;\r\nimport boardifier.model.GameException;\r\nimport boardifier.view.View;\r\nimport boardifier.control.StageFactory;\r\nimport boardifier.model.Model;\r\nimport controller.QuixoController;\r\n\r\nimport java.util.Scanner;\r\n\r\npublic class Quixo {\r\n\r\n    public static void main(String[] args) {\r\n\r\n        Logger.setLevel(Logger.LOGGER_TRACE);\r\n        Logger.setVerbosity(Logger.VERBOSE_HIGH);\r\n\r\n        int mode = -1;\r\n        Scanner scanner = new Scanner(System.in);\r\n        do {\r\n            System.out.println(\"Mode de jeu: \");\r\n            System.out.println(\"0 - Joueur Vs Joueur\");\r\n            System.out.println(\"1 - Joueur Vs Bot\");\r\n            System.out.println(\"2 - Bot Vs Bot\");\r\n            String prompt = scanner.nextLine();\r\n            try {\r\n                mode = Integer.parseInt(prompt);\r\n            } catch (NumberFormatException e) {\r\n                mode = -1;\r\n            }\r\n        }while (mode==-1 || mode<0 || mode>2);\r\n        \r\n        Model model = new Model();\r\n        if (mode == 0) {\r\n            model.addHumanPlayer(\"player1\");\r\n            model.addHumanPlayer(\"player2\");\r\n        }\r\n        else if (mode == 1) {\r\n            model.addHumanPlayer(\"player\");\r\n            model.addComputerPlayer(\"computer\");\r\n        }\r\n        else if (mode == 2) {\r\n            model.addComputerPlayer(\"computer1\");\r\n            model.addComputerPlayer(\"computer2\");\r\n        }\r\n        StageFactory.registerModelAndView(\"Quixo\", \"model.QuixoStageModel\", \"view.QuixoStageView\");\r\n        View quixoView = new View(model);\r\n        QuixoController control = new QuixoController(model,quixoView);\r\n        control.setFirstStageName(\"Quixo\");\r\n        try {\r\n            control.startGame();\r\n            control.stageLoop();\r\n        }\r\n        catch(GameException e) {\r\n            System.out.println(\"Cannot start the game. Abort\");\r\n        }\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/Quixo.java b/src/Quixo.java
+--- a/src/Quixo.java	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/src/Quixo.java	(date 1746620076981)
+@@ -4,8 +4,13 @@
+ import boardifier.control.StageFactory;
+ import boardifier.model.Model;
+ import controller.QuixoController;
++import util.ConsoleManager;
++
++import java.io.BufferedReader;
++import java.io.Console;
++import java.io.IOException;
+ 
+-import java.util.Scanner;
++
+ 
+ public class Quixo {
+ 
+@@ -14,21 +19,25 @@
+         Logger.setLevel(Logger.LOGGER_TRACE);
+         Logger.setVerbosity(Logger.VERBOSE_HIGH);
+ 
+-        int mode = -1;
+-        Scanner scanner = new Scanner(System.in);
++        int mode = 0;
+         do {
+-            System.out.println("Mode de jeu: ");
+-            System.out.println("0 - Joueur Vs Joueur");
+-            System.out.println("1 - Joueur Vs Bot");
+-            System.out.println("2 - Bot Vs Bot");
+-            String prompt = scanner.nextLine();
+-            try {
+-                mode = Integer.parseInt(prompt);
+-            } catch (NumberFormatException e) {
+-                mode = -1;
++            try {
++                System.out.println("Mode de jeu: ");
++                System.out.println("0 - Joueur Vs Joueur");
++                System.out.println("1 - Joueur Vs Bot");
++                System.out.println("2 - Bot Vs Bot");
++                String prompt = ConsoleManager.consoleIn.readLine();
++                try {
++                    mode = Integer.parseInt(prompt);
++                } catch (NumberFormatException e) {
++                    mode = -1;
++                }
++            } catch (IOException e) {
++                System.out.println("An error occurred while reading input. Please try again.");
+             }
+-        }while (mode==-1 || mode<0 || mode>2);
+-        
++        } while (mode==-1 || mode<0 || mode>2);
++
++
+         Model model = new Model();
+         if (mode == 0) {
+             model.addHumanPlayer("player1");
+Index: src/model/QuixoStageFactory.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package model;\r\n\r\nimport boardifier.model.GameStageModel;\r\nimport boardifier.model.StageElementsFactory;\r\nimport boardifier.model.TextElement;\r\n\r\npublic class QuixoStageFactory extends StageElementsFactory {\r\n    private QuixoStageModel stageModel ;\r\n\r\n    public QuixoStageFactory(GameStageModel model) {\r\n        super(model);\r\n        this.stageModel = (QuixoStageModel) model ;\r\n    }\r\n\r\n    @Override\r\n    public void setup() {\r\n\r\n        // create the text that displays the player name and put it in 0,0 in the virtual space\r\n        TextElement text = new TextElement(stageModel.getCurrentPlayerName(), stageModel);\r\n        text.setLocation(0,0);\r\n        stageModel.setPlayerName(text);\r\n\r\n        // create the board, in 0,1 in the virtual space\r\n        DiceGrid board = new DiceGrid(0, 1, stageModel);\r\n        // assign the board to the game stage model\r\n        stageModel.setGrid(board);\r\n\r\n        DiceModel[] dices = new DiceModel[25] ;\r\n        for (int i = 0; i < 25; i++) {\r\n            dices[i] = new DiceModel(i%5, i/5, stageModel) ;\r\n            board.addElement(dices[i], i%5, i/5);\r\n        }\r\n        this.stageModel.setDices(dices) ;\r\n\r\n        /* Example with a main container that takes the ownership of the location\r\n           of the element that are put within.\r\n           If we put text, board, black/red pots within this container, their initial\r\n           location in the virtual space is no more relevant.\r\n           In such a case, we also need to create a look for the main container, see HoleStageView\r\n           comment at the end of the class.\r\n\r\n        // create the main container with 2 rows and 3 columns, in 0,0 in the virtual space\r\n        ContainerElement mainContainer = new ContainerElement(\"rootcontainer\",0,0,2,3, stageModel);\r\n        // for cell 0,1, span over the row below => the column 1 goes from top to bottom of the container\r\n        mainContainer.setCellSpan(0,1,2,1);\r\n        // for cell 0,2, span over the row below => the column 2 goes from top to bottom of the container\r\n        mainContainer.setCellSpan(0,2,2,1);\r\n        // assign the\r\n        stageModel.setMainContainer(mainContainer);\r\n        // assign elements to main container cells\r\n        mainContainer.addElement(text,0,0);\r\n        mainContainer.addElement(board, 1,0);\r\n        mainContainer.addElement(blackPot,0,1);\r\n        mainContainer.addElement(redPot,0,2);\r\n        */\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/model/QuixoStageFactory.java b/src/model/QuixoStageFactory.java
+--- a/src/model/QuixoStageFactory.java	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/src/model/QuixoStageFactory.java	(date 1746600372315)
+@@ -4,6 +4,8 @@
+ import boardifier.model.StageElementsFactory;
+ import boardifier.model.TextElement;
+ 
++import java.util.Arrays;
++
+ public class QuixoStageFactory extends StageElementsFactory {
+     private QuixoStageModel stageModel ;
+ 
+Index: inputPlayer/test1.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>A1\r\nE1\r\nB1\r\nB5\r\nA2\r\nE2\r\nB1\r\nB5\r\nA3\r\nE3\r\nA1\r\nA5\r\nA4\r\nE4\r\nA1\r\nA5\r\nA5\r\nE5
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/inputPlayer/test1.txt b/inputPlayer/test1.txt
+--- a/inputPlayer/test1.txt	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/inputPlayer/test1.txt	(date 1746620197643)
+@@ -1,3 +1,4 @@
++0
+ A1
+ E1
+ B1
+@@ -14,5 +15,5 @@
+ E4
+ A1
+ A5
+-A5
+-E5
+\ No newline at end of file
++E5
++E1
+\ No newline at end of file
+Index: inputPlayer/test6.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>C1\r\nA1\r\nE4\r\nA4\r\nB1\r\nA1\r\nE4\r\nA4\r\nC1\r\nC5\r\nE4\r\nA4\r\nD1\r\nD5\r\nE4\r\nA4\r\nB1\r\nB5\r\nE4\r\nA4
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/inputPlayer/test6.txt b/inputPlayer/test6.txt
+--- a/inputPlayer/test6.txt	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/inputPlayer/test6.txt	(date 1746621627371)
+@@ -1,3 +1,4 @@
++0
+ C1
+ A1
+ E4
+@@ -14,7 +15,7 @@
+ D5
+ E4
+ A4
+-B1
+-B5
++E1
++E5
+ E4
+ A4
+\ No newline at end of file
+Index: inputPlayer/test9.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>A1\r\nE1\r\nA1\r\nE1\r\nA2\r\nE2\r\nA2\r\nE2\r\nA3\r\nE3\r\nA3\r\nE3\r\nA4\r\nE4\r\nA4\r\nE4\r\nA5\r\nE5\r\nA5\r\nE5
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/inputPlayer/test9.txt b/inputPlayer/test9.txt
+--- a/inputPlayer/test9.txt	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/inputPlayer/test9.txt	(date 1746620197695)
+@@ -1,3 +1,4 @@
++0
+ A1
+ E1
+ A1
+Index: inputPlayer/test7.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>E3\r\nA3\r\nE3\r\nA3\r\nE1\r\nA1\r\nE3\r\nA3\r\nE2\r\nA2\r\nE2\r\nA2\r\nA4\r\nE4\r\nA4\r\nE4\r\nA5\r\nE5
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/inputPlayer/test7.txt b/inputPlayer/test7.txt
+--- a/inputPlayer/test7.txt	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/inputPlayer/test7.txt	(date 1746620197678)
+@@ -1,3 +1,4 @@
++0
+ E3
+ A3
+ E3
+Index: inputPlayer/test5.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>E3\r\nA3\r\nB1\r\nA1\r\nE3\r\nA3\r\nC1\r\nC5\r\nE3\r\nA3\r\nD1\r\nD5\r\nE3\r\nA3\r\nB1\r\nB5\r\nE3\r\nA3
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/inputPlayer/test5.txt b/inputPlayer/test5.txt
+--- a/inputPlayer/test5.txt	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/inputPlayer/test5.txt	(date 1746621471711)
+@@ -1,3 +1,4 @@
++0
+ E3
+ A3
+ B1
+@@ -13,6 +14,6 @@
+ E3
+ A3
+ B1
+-B5
++E1
+ E3
+ A3
+\ No newline at end of file
+Index: inputPlayer/test8.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>A5\r\nA1\r\nE3\r\nA3\r\nE3\r\nA3\r\nE5\r\nE1\r\nE3\r\nA3\r\nA2\r\nE2\r\nA2\r\nE2\r\nE4\r\nA4\r\nE4\r\nA4\r\nE5\r\nA5
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/inputPlayer/test8.txt b/inputPlayer/test8.txt
+--- a/inputPlayer/test8.txt	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/inputPlayer/test8.txt	(date 1746620197755)
+@@ -1,3 +1,4 @@
++0
+ A5
+ A1
+ E3
+Index: inputPlayer/test3.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>A1\r\nB1\r\nE1\r\nB1\r\nB1\r\nB5\r\nA2\r\nE2\r\nB1\r\nB5\r\nA3\r\nE3\r\nA1\r\nA5\r\nA4\r\nE4\r\nA1\r\nA5\r\nA5\r\nE5
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/inputPlayer/test3.txt b/inputPlayer/test3.txt
+--- a/inputPlayer/test3.txt	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/inputPlayer/test3.txt	(date 1746621156136)
+@@ -1,3 +1,4 @@
++0
+ A1
+ B1
+ E1
+@@ -10,11 +11,12 @@
+ B5
+ A3
+ E3
+-A1
+-A5
++C1
++C5
+ A4
+ E4
+-A1
+-A5
++C1
++C5
++B0
+ A5
+ E5
+\ No newline at end of file
+Index: inputPlayer/test2.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>A6\r\nA1\r\nE1\r\nB1\r\nB5\r\nA2\r\nE2\r\nB1\r\nB5\r\nA3\r\nE3\r\nA1\r\nA5\r\nA4\r\nE4\r\nA1\r\nA5\r\nB0\r\nA5\r\nE5
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/inputPlayer/test2.txt b/inputPlayer/test2.txt
+--- a/inputPlayer/test2.txt	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/inputPlayer/test2.txt	(date 1746621314575)
+@@ -1,3 +1,4 @@
++0
+ A6
+ A1
+ E1
+@@ -9,12 +10,13 @@
+ B5
+ A3
+ E3
+-A1
+-A5
++C1
++C5
+ A4
+ E4
+-A1
+-A5
++C1
++C5
+ B0
++A4
+ A5
+ E5
+\ No newline at end of file
+Index: inputPlayer/test4.txt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>C1\r\nC5\r\nD1\r\nD5\r\nA1\r\nA5\r\nD1\r\nD5\r\nB1\r\nB5\r\nD1\r\nD5\r\nA1\r\nA5\r\nD1\r\nD5\r\nC1\r\nC5\r\nD1\r\nD5
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/inputPlayer/test4.txt b/inputPlayer/test4.txt
+--- a/inputPlayer/test4.txt	(revision 441a041703d9d99608e21e456ceafe27cf98b634)
++++ b/inputPlayer/test4.txt	(date 1746620197719)
+@@ -1,3 +1,4 @@
++0
+ C1
+ C5
+ D1

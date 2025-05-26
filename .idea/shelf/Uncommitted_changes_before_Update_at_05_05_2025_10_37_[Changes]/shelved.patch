@@ -1,0 +1,64 @@
+Index: src/controller/QuixoController.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package controller;\r\n\r\nimport boardifier.control.Controller;\r\nimport boardifier.model.Model;\r\nimport boardifier.view.View;\r\n\r\npublic class QuixoController extends Controller {\r\n\r\n    public QuixoController(Model model, View view) {\r\n        super(model, view);\r\n    }\r\n\r\n    @Override\r\n    public void stageLoop() {\r\n\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/controller/QuixoController.java b/src/controller/QuixoController.java
+--- a/src/controller/QuixoController.java	(revision 4913ad5539144785efd3675559e80b330390e7d0)
++++ b/src/controller/QuixoController.java	(date 1746431928270)
+@@ -3,7 +3,6 @@
+ import boardifier.control.Controller;
+ import boardifier.model.Model;
+ import boardifier.view.View;
+-
+ public class QuixoController extends Controller {
+ 
+     public QuixoController(Model model, View view) {
+Index: src/model/DiceModel.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package model;\r\n\r\nimport boardifier.model.ElementTypes;\r\nimport boardifier.model.GameElement;\r\nimport boardifier.model.GameStageModel;\r\n\r\npublic class DiceModel extends GameElement {\r\n    public static enum faces {N, X, O} ;\r\n    private faces face ;\r\n\r\n    public DiceModel(GameStageModel gameStageModel) {\r\n        super(gameStageModel);\r\n        face = faces.N ;\r\n    }\r\n\r\n    public DiceModel(int x, int y, GameStageModel gameStageModel) {\r\n        super(x, y, gameStageModel);\r\n        face = faces.N ;\r\n    }\r\n\r\n    public faces getFace() {\r\n        return face ;\r\n    }\r\n\r\n    public void setFace(faces face) {\r\n        this.face = face ;\r\n    }\r\n\r\n\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/model/DiceModel.java b/src/model/DiceModel.java
+--- a/src/model/DiceModel.java	(revision 4913ad5539144785efd3675559e80b330390e7d0)
++++ b/src/model/DiceModel.java	(date 1746434240865)
+@@ -5,6 +5,9 @@
+ import boardifier.model.GameStageModel;
+ 
+ public class DiceModel extends GameElement {
++    public static final int X_DICE = 0 ;
++    public static final int O_DICE = 1 ;
++
+     public static enum faces {N, X, O} ;
+     private faces face ;
+ 
+Index: .idea/sae.s2_126.iml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<module type=\"JAVA_MODULE\" version=\"4\">\r\n  <component name=\"NewModuleRootManager\" inherit-compiler-output=\"true\">\r\n    <exclude-output />\r\n    <content url=\"file://$MODULE_DIR$\" />\r\n    <orderEntry type=\"inheritedJdk\" />\r\n    <orderEntry type=\"sourceFolder\" forTests=\"false\" />\r\n  </component>\r\n  <component name=\"SonarLintModuleSettings\">\r\n    <option name=\"uniqueId\" value=\"5ee87755-0936-491a-8c48-72899e31fe8e\" />\r\n  </component>\r\n</module>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/sae.s2_126.iml b/.idea/sae.s2_126.iml
+--- a/.idea/sae.s2_126.iml	(revision 4913ad5539144785efd3675559e80b330390e7d0)
++++ b/.idea/sae.s2_126.iml	(date 1746431033584)
+@@ -2,11 +2,10 @@
+ <module type="JAVA_MODULE" version="4">
+   <component name="NewModuleRootManager" inherit-compiler-output="true">
+     <exclude-output />
+-    <content url="file://$MODULE_DIR$" />
++    <content url="file://$MODULE_DIR$">
++      <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" />
++    </content>
+     <orderEntry type="inheritedJdk" />
+     <orderEntry type="sourceFolder" forTests="false" />
+   </component>
+-  <component name="SonarLintModuleSettings">
+-    <option name="uniqueId" value="5ee87755-0936-491a-8c48-72899e31fe8e" />
+-  </component>
+ </module>
+\ No newline at end of file

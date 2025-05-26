@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="d99271b9-2ee6-469b-bb33-52821ef36640" name="Changes" comment="Switching from Scanners to BufferReaders">
+      <change beforePath="$PROJECT_DIR$/test/controller/QuixoDecider2UnitTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/test/controller/QuixoDecider2UnitTest.java" afterDir="false" />
+    </list>
+    <list id="b14fd052-d968-4d25-a565-a13b58b93c3d" name="Changes by PC" comment="" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitLabMergeRequestFiltersHistory">{
+  &quot;history&quot;: [
+    {
+      &quot;state&quot;: &quot;OPENED&quot;
+    }
+  ],
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPENED&quot;
+  }
+}</component>
+  <component name="GitLabMergeRequestsSettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;first&quot;: &quot;https://gitlab.iut-bm.univ-fcomte.fr/sdeloffr/sae.s2_126&quot;,
+    &quot;second&quot;: &quot;0c9c35fe-40e2-4ab0-82a5-f5c4c7f587ca&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 4
+}</component>
+  <component name="ProjectId" id="2wfKiNE4eK1PBfC1rm30piZd5rg" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.Quixo.executor": "Run",
+    "JUnit.QuixoDecider2UnitTest.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "SONARLINT_PRECOMMIT_ANALYSIS": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "C:/Users/pbapi/Documents/BUT Info/S2/SAE/SAE 126/sae.s2_126",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RunManager">
+    <configuration name="Quixo" type="Application" factoryName="Application">
+      <option name="MAIN_CLASS_NAME" value="Quixo" />
+      <module name="sae.s2_126" />
+      <option name="INPUT_FILE" value="$PROJECT_DIR$/inputPlayer/test1.txt" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.25410.129" />
+        <option value="bundled-js-predefined-d6986cc7102b-6a121458b545-JavaScript-IU-251.25410.129" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="d99271b9-2ee6-469b-bb33-52821ef36640" name="Changes" comment="" />
+      <created>1746427314774</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1746427314774</updated>
+      <workItem from="1746427316386" duration="5876000" />
+      <workItem from="1746434702876" duration="7044000" />
+      <workItem from="1746448912114" duration="3658000" />
+      <workItem from="1746519501629" duration="226000" />
+      <workItem from="1746519814820" duration="18517000" />
+      <workItem from="1746616823853" duration="38751000" />
+      <workItem from="1747031886149" duration="755000" />
+      <workItem from="1747047801320" duration="1617000" />
+      <workItem from="1747053612331" duration="1713000" />
+      <workItem from="1747119910319" duration="1561000" />
+      <workItem from="1747121756531" duration="4301000" />
+      <workItem from="1747136342923" duration="851000" />
+      <workItem from="1747203775285" duration="3299000" />
+      <workItem from="1747207488640" duration="3731000" />
+      <workItem from="1747212718032" duration="3288000" />
+      <workItem from="1747229744003" duration="46000" />
+      <workItem from="1747316657628" duration="611000" />
+      <workItem from="1747391025320" duration="7248000" />
+      <workItem from="1747564486952" duration="164000" />
+      <workItem from="1747640280880" duration="4352000" />
+      <workItem from="1747645703370" duration="1868000" />
+      <workItem from="1747653342273" duration="6549000" />
+      <workItem from="1747660758325" duration="746000" />
+      <workItem from="1747689152537" duration="1415000" />
+      <workItem from="1747724813343" duration="4564000" />
+      <workItem from="1747732633301" duration="883000" />
+      <workItem from="1747737085329" duration="3612000" />
+      <workItem from="1747745301434" duration="182000" />
+      <workItem from="1747745552201" duration="8326000" />
+      <workItem from="1747814831795" duration="1805000" />
+      <workItem from="1747816675820" duration="4043000" />
+      <workItem from="1747832637987" duration="4468000" />
+      <workItem from="1747916228855" duration="6143000" />
+      <workItem from="1747927340881" duration="305000" />
+      <workItem from="1747985773747" duration="1137000" />
+      <workItem from="1748010926426" duration="3120000" />
+    </task>
+    <task id="LOCAL-00001" summary="Correct link to instructions">
+      <option name="closed" value="true" />
+      <created>1746428603483</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1746428603483</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Remove .idea from tracking + QuixoController template">
+      <option name="closed" value="true" />
+      <created>1746437278938</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1746437278938</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Switching from Scanners to BufferReaders">
+      <option name="closed" value="true" />
+      <created>1746623784742</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1746623784742</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Correct link to instructions" />
+    <MESSAGE value="Remove .idea from tracking + QuixoController template" />
+    <MESSAGE value="Switching from Scanners to BufferReaders" />
+    <option name="LAST_COMMIT_MESSAGE" value="Switching from Scanners to BufferReaders" />
+  </component>
+  <component name="XDebuggerManager">
+    <watches-manager>
+      <configuration name="Application">
+        <watch expression="((RemoveFromContainerAction)pushActions.actions.get(0).get(0)).model" custom="boardifier.model.action.RemoveFromContainerAction" />
+        <watch expression="pushActions.actions.get(4).get(0)" />
+        <watch expression="this.isExit" language="JAVA" />
+      </configuration>
+    </watches-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>
