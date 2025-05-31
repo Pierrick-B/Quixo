@@ -6,6 +6,9 @@ import boardifier.view.View;
 import javafx.stage.Stage;
 
 public class QuixoView extends View {
+    private MenuItem menuStart;
+    private MenuItem menuIntro;
+    private MenuItem menuQuit;
 
     public QuixoView(Model model, Stage stage, RootPane rootPane) {
         super(model, stage, rootPane);
@@ -13,6 +16,28 @@ public class QuixoView extends View {
 
     @Override
     protected void createMenuBar() {
+        menuBar = new MenuBar();
+        Menu menu1 = new Menu("Game");
+        menuStart = new MenuItem("New game");
+        menuIntro = new MenuItem("Intro");
+        menuQuit = new MenuItem("Quit");
+        menu1.getItems().add(menuStart);
+        menu1.getItems().add(menuIntro);
+        menu1.getItems().add(menuQuit);
+        menuBar.getMenus().add(menu1);
     }
+
+    public MenuItem getMenuStart() {
+        return menuStart;
+    }
+
+    public MenuItem getMenuIntro() {
+        return menuIntro;
+    }
+
+    public MenuItem getMenuQuit() {
+        return menuQuit;
+    }
+    
 
 }

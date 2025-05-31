@@ -19,11 +19,11 @@ public class QuixoStageView extends GameStageView {
     public void createLooks() throws GameException {
         QuixoStageModel model = (QuixoStageModel) gameStageModel;
 
-        addLook(new TextLook(model.getPlayerName()));
-        addLook(new ClassicBoardLook(2, 4, model.getGrid(), 1, 1, true));
+        addLook(new TextLook(24, "0x000000", model.getPlayerName()));
+        addLook(new DiceGridLook(500, model.getGrid()));
 
         for(int i=0;i<25;i++) {
-            addLook(new DiceLook(model.getDices()[i]));
+            addLook(new DiceLook(25, model.getDices()[i]));
         }
         Logger.debug("finished creating game stage looks", this);
 

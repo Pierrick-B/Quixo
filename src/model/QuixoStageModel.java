@@ -8,6 +8,10 @@ import boardifier.model.action.ActionList;
 import java.util.ArrayList;
 
 public class QuixoStageModel  extends GameStageModel {
+    //new variables static of the states of the game
+    public final static int STATE_SELECTDICE = 1; 
+    public final static int STATE_SELECTDEST = 2; 
+
 
     private int nbDice;
     private DiceModel[] dices;
@@ -17,6 +21,8 @@ public class QuixoStageModel  extends GameStageModel {
     public QuixoStageModel(String name, Model model) {
         super(name, model);
         this.nbDice = 25;
+        state = STATE_SELECTDICE;
+
     }
 
     public DiceGrid  getGrid() {return this.grid;}

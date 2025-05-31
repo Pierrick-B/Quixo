@@ -39,6 +39,22 @@ public class DiceModel extends GameElement {
         this.face = face ;
     }
 
+    public void update() {
+        
+        if (animation != null) {
+            AnimationStep step = animation.next();
+            if (step == null) {
+                animation = null;
+            }
+            else if (step == Animation.NOPStep) {
+                Logger.debug("nothing to do", this);
+            }
+            else {
+                Logger.debug("move animation", this);
+                setLocation(step.getInt(0), step.getInt(1));
+            }
+        }
+    }
 
 
 }
