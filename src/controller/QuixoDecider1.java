@@ -53,7 +53,7 @@ public class QuixoDecider1 extends Decider {
 
         int[] coorDice = {p1X, p1Y};
         DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
-        ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
+        ActionList actions = ActionFactory.generatePutInContainer(control, model, dice, "Quixo", coorDice[1], coorDice[0]);
 
         // phase 2
         List<int[]> allValidPositions = grid.possiblePosition(dice, coorDice, false);

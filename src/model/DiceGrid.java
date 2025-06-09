@@ -82,22 +82,22 @@ public class DiceGrid extends ContainerElement {
         if (colDice < colDest) {
             for (int i = colDice; i <= colDest - 1; i++) {
                 DiceModel diceBoard = (DiceModel) getElement(rowDest, i + 1);
-                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, rowDest, i)) ;
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, rowDest, i)) ;
             }
         } else if (colDice > colDest) {
             for (int i = colDice; i >= colDest + 1; i--) {
                 DiceModel diceBoard = (DiceModel) getElement(rowDest, i - 1);
-                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, rowDest, i)) ;
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, rowDest, i)) ;
             }
         } else if (rowDice < rowDest) {
             for (int i = rowDice; i <= rowDest - 1; i++) {
                 DiceModel diceBoard = (DiceModel) getElement(i + 1, colDest);
-                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, i, colDest)) ;
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, i, colDest)) ;
             }
         } else if (rowDice > rowDest) {
             for (int i = rowDice; i >= rowDest + 1; i--) {
                 DiceModel diceBoard = (DiceModel) getElement(i - 1, colDest);
-                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller.getModel(), diceBoard, i, colDest)) ;
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, i, colDest)) ;
             }
         } else {
             System.out.println("probleme");
@@ -109,7 +109,7 @@ public class DiceGrid extends ContainerElement {
             dice.setFace(DiceModel.Face.X);
         }
 
-        listeActions.addAll(ActionFactory.generatePutInContainer(controller.getModel(), dice, "dicegrid", rowDest, colDest));
+        listeActions.addAll(ActionFactory.generatePutInContainer(controller, controller.getModel(), dice, "dicegrid", rowDest, colDest));
 
         return listeActions;
     }

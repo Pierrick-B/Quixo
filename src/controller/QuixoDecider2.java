@@ -49,10 +49,8 @@ public class QuixoDecider2 extends Decider {
         if (moveCount < 1) {
             moveCount++;
             return playRandomMove(); // Play random moves for the first turn to avoid repetition and predictability
-        }
-
-        List<Point> validCells = grid.computeValidCells(); // Retrieve playable dice
-        int meilleurScore = Integer.MIN_VALUE; // Set the score as low as possible
+        }        List<Point> validCells = grid.computeValidCells(); // Retrieve playable dice
+        int bestScore = Integer.MIN_VALUE; // Set the score as low as possible
         Point[] bestMove = new Point[2];
         Point move;
 
@@ -65,19 +63,19 @@ public class QuixoDecider2 extends Decider {
                 int[] simCoordDest = validPoints.get(i); // Get one position to replace the dice
                 move = new Point(simCoordDest[0], simCoordDest[1]);
                 int[][] simGrid = copySimpleGrid(grid); // Create the simulation grid
-                int joueur;
+                int player;
                 if (model.getIdPlayer() == DiceModel.X_DICE) { // Get the right player
-                    joueur = 1;
+                    player = 1;
                 } else {
-                    joueur = 2;
+                    player = 2;
                 }
 
-                applySimpleMove(simGrid, point.x, point.y, move.x, move.y, joueur); // Simulate the move
+                applySimpleMove(simGrid, point.x, point.y, move.x, move.y, player); // Simulate the move
 
                 int score = evaluate(simGrid, model.getIdPlayer()); // Evaluate the move
 
-                if (score > meilleurScore) { // Keep the best move overall
-                    meilleurScore = score;
+                if (score > bestScore) { // Keep the best move overall
+                    bestScore = score;
                     bestMove[0] = new Point(point);
                     bestMove[1] = new Point(move);
                 }
@@ -91,7 +89,7 @@ public class QuixoDecider2 extends Decider {
             // Play the best move
             int[] coorDice = {bestMove[0].x, bestMove[0].y};
             DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
-            ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
+            ActionList actions = ActionFactory.generatePutInContainer(control, model, dice, "Quixo", coorDice[1], coorDice[0]);
 
             int[] coorDest = {bestMove[1].x, bestMove[1].y};
             ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coorDest[0], coorDest[1], (QuixoController) control);
@@ -111,7 +109,7 @@ public class QuixoDecider2 extends Decider {
         int[] coorDice = {validCells.get(random1).x, validCells.get(random1).y};
 
         DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
-        ActionList actions = ActionFactory.generatePutInContainer(model, dice, "Quixo", coorDice[1], coorDice[0]);
+        ActionList actions = ActionFactory.generatePutInContainer(control, model, dice, "Quixo", coorDice[1], coorDice[0]);
 
         List<int[]> allValidPositions = grid.possiblePosition(dice, coorDice, false);
         int random2 = loto.nextInt(allValidPositions.size());
@@ -147,11 +145,10 @@ public class QuixoDecider2 extends Decider {
      * @param xOrig X-coordinate of the original position
      * @param yOrig Y-coordinate of the original position
      * @param xDest X-coordinate of the destination position
-     * @param yDest Y-coordinate of the destination position
-     * @param joueur The player making the move (1=X, 2=O)
+     * @param yDest Y-coordinate of the destination position     * @param player The player making the move (1=X, 2=O)
      */
-    public void applySimpleMove(int[][] grid, int xOrig, int yOrig, int xDest, int yDest, int joueur) {
-        int val = joueur;
+    public void applySimpleMove(int[][] grid, int xOrig, int yOrig, int xDest, int yDest, int player) {
+        int val = player;
 
         // Remove the dice from its original position
         grid[yOrig][xOrig] = 0;

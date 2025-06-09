@@ -1,7 +1,10 @@
 package model;
 
+import boardifier.control.Logger;
 import boardifier.model.GameElement;
 import boardifier.model.GameStageModel;
+import boardifier.model.animation.Animation;
+import boardifier.model.animation.AnimationStep;
 
 public class DiceModel extends GameElement {
     public static final int X_DICE = 0 ;
@@ -27,16 +30,15 @@ public class DiceModel extends GameElement {
         return face ;
     }
 
-    public boolean isJouable() {
+    public boolean isPlayable() {
         return jouable;
     }
 
     public void setJouable(boolean jouable) {
         this.jouable = jouable;
-    }
-
-    public void setFace(Face face) {
+    }    public void setFace(Face face) {
         this.face = face ;
+        addChangeFaceEvent();
     }
 
     public void update() {
