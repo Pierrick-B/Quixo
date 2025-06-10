@@ -22,7 +22,7 @@ public class QuixoStageView extends GameStageView {
         addLook(new DiceGridLook(500, model.getGrid()));
 
         for(int i=0;i<25;i++) {
-            addLook(new DiceLook(80, model.getDices()[i]));
+            addLook(new DiceLook(model.getDices()[i]));
         }
         Logger.debug("finished creating game stage looks", this);
 

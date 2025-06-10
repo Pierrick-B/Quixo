@@ -11,13 +11,9 @@ import model.DiceModel;
 
 public class DiceLook extends ElementLook {
     private Rectangle square;
-    private int width;
-    private int height;
 
-    public DiceLook(int length, GameElement element) {
+    public DiceLook(GameElement element) {
         super(element);
-        this.width = length;
-        this.height = length;
         render();
     }
 
@@ -44,24 +40,20 @@ public class DiceLook extends ElementLook {
 
     protected void render() {
         DiceModel dice = (DiceModel) element;
-        square = new Rectangle();
-        square.setWidth(width);
-        square.setHeight(height);
+        square = new Rectangle(-40, -40, 80, 80);
 
         if (dice.getFace() == DiceModel.Face.N) {
             square.setFill(Color.WHITE);
-            square.setStroke(Color.BLACK);
-            square.setStrokeWidth(1);
         } else {
             square.setFill(Color.BLACK);
-            square.setStroke(Color.BLACK);
-            square.setStrokeWidth(1);
         }
+        square.setStroke(Color.BLACK);
+        square.setStrokeWidth(1);
         addShape(square);
 
         if (dice.getFace() != DiceModel.Face.N) {
             Text text = new Text(String.valueOf(dice.getFace()));
-            text.setFont(new Font(width * 0.6));
+            text.setFont(new Font(80 * 0.6));
             text.setFill(Color.WHITE);
             Bounds bt = text.getBoundsInLocal();
             text.setX(-bt.getWidth() / 2);

@@ -1,6 +1,8 @@
 package controller;
 
+import boardifier.control.ActionPlayer;
 import boardifier.control.Controller;
+import boardifier.control.Logger;
 import boardifier.model.*;
 import boardifier.view.View;
 import model.QuixoStageModel;
@@ -55,6 +57,22 @@ public class QuixoController extends Controller {
         grid = gameStage.getGrid();
         grid.setValidCells();
         return grid.canReachCell(coordinates[0], coordinates[1]);
+    }
+
+    public void endOfTurn() {
+        model.setNextPlayer();
+        Player p = model.getCurrentPlayer();
+        QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
+        stageModel.getPlayerName().setText(p.getName());
+        if(p.getType() == Player.COMPUTER){
+            Logger.debug("COMPUTER PLAYS");
+            QuixoDecider1 decider = new QuixoDecider1(model, this);
+            ActionPlayer play = new ActionPlayer(model, this, decider, null);
+            play.start();
+        } else {
+            Logger.debug("PLAYER PLAYS");
+        }
+        stageModel.computePartyResult();
     }
 
 }
