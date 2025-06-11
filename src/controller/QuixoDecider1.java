@@ -34,7 +34,6 @@ public class QuixoDecider1 extends Decider {
         int p2X = 0;
         int p2Y = 0;
         boolean stratOn = false;
-
         // phase 1
         List<Point> validCells = grid.computeValidCells();
         List<List<int[]>> alignmentFound = searchOpponentAlignment();
@@ -66,11 +65,12 @@ public class QuixoDecider1 extends Decider {
             int random2 = loto.nextInt(allValidPositions.size());
             p2X = allValidPositions.get(random2)[0];
             p2Y = allValidPositions.get(random2)[1];
-        }
-
-        int[] coordDest = {p2X, p2Y};
+        }        int[] coordDest = {p2X, p2Y};
         ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coordDest[0], coordDest[1], (QuixoController) control);
         actions.addAll(pushActions);
+
+        // Set doEndOfTurn to true so ActionPlayer will call endOfTurn() after bot plays
+        actions.setDoEndOfTurn(true);
 
         return actions;
     }

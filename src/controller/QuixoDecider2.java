@@ -45,7 +45,6 @@ public class QuixoDecider2 extends Decider {
         QuixoStageModel gameStage;
         gameStage = (QuixoStageModel) model.getGameStage(); // Get the stageModel
         grid = gameStage.getGrid(); // Get the grid
-
         if (moveCount < 1) {
             moveCount++;
             return playRandomMove(); // Play random moves for the first turn to avoid repetition and predictability
@@ -89,11 +88,13 @@ public class QuixoDecider2 extends Decider {
             // Play the best move
             int[] coorDice = {bestMove[0].x, bestMove[0].y};
             DiceModel dice = (DiceModel) grid.getElement(coorDice[1], coorDice[0]);
-            ActionList actions = ActionFactory.generatePutInContainer(control, model, dice, "Quixo", coorDice[1], coorDice[0]);
-
-            int[] coorDest = {bestMove[1].x, bestMove[1].y};
+            ActionList actions = ActionFactory.generatePutInContainer(control, model, dice, "Quixo", coorDice[1], coorDice[0]);            int[] coorDest = {bestMove[1].x, bestMove[1].y};
             ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coorDest[0], coorDest[1], (QuixoController) control);
             actions.addAll(pushActions);
+            
+            // Set doEndOfTurn to true so ActionPlayer will call endOfTurn() after bot plays
+            actions.setDoEndOfTurn(true);
+            
             moveCount++;
             return actions;
         }
@@ -113,10 +114,12 @@ public class QuixoDecider2 extends Decider {
 
         List<int[]> allValidPositions = grid.possiblePosition(dice, coorDice, false);
         int random2 = loto.nextInt(allValidPositions.size());
-        int[] coordDest = allValidPositions.get(random2);
-
-        ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coordDest[0], coordDest[1], (QuixoController) control);
+        int[] coordDest = allValidPositions.get(random2);        ActionList pushActions = grid.createPushDiceActions(dice, coorDice[0], coorDice[1], coordDest[0], coordDest[1], (QuixoController) control);
         actions.addAll(pushActions);
+        
+        // Set doEndOfTurn to true so ActionPlayer will call endOfTurn() after bot plays
+        actions.setDoEndOfTurn(true);
+        
         return actions;
     }
 

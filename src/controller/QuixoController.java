@@ -2,10 +2,12 @@ package controller;
 
 import boardifier.control.ActionPlayer;
 import boardifier.control.Controller;
+import boardifier.control.Decider;
 import boardifier.control.Logger;
 import boardifier.model.*;
 import boardifier.view.View;
 import model.DiceModel;
+import model.GameConfig;
 import model.QuixoStageModel;
 import model.DiceGrid;
 import view.DiceLook;
@@ -19,70 +21,140 @@ import view.DiceLook;
 public class QuixoController extends Controller {
 
     // Attributes for managing game state
-    private QuixoStageModel gameStage;
-    private int[] botMode;
-    DiceGrid grid;
-
-    // Specialized controllers
-    private QuixoControllerKey controllerKey;
-    private QuixoControllerMouse controllerMouse;
-    private QuixoControllerAction controllerAction;
+    private GameConfig gameConfig;
+    private DiceGrid grid;
 
     public QuixoController(Model model, View view) {
         super(model, view);
+        this.gameConfig = new GameConfig();
+
         // Assembly of sub-controllers
         setControlKey(new QuixoControllerKey(model, view, this));
         setControlMouse(new QuixoControllerMouse(model, view, this));
         setControlAction(new QuixoControllerAction(model, view, this));
     }
 
-    // Getters for data access
-    public int[] getBotMode() { return botMode; }
-    public Model getModel() { return model; }
-
-    /**
-     * Adds bot configuration
-     * @param bot array defining bot types for each player
-     */
-    public void addBotMode(int[] bot) {
-        this.botMode = bot;
-    }
-
-    // Getters for specialized controllers
-    public QuixoControllerKey getControllerKey() { return controllerKey; }
-    public QuixoControllerMouse getControllerMouse() { return controllerMouse; }
-    public QuixoControllerAction getControllerAction() { return controllerAction; }
-
     public boolean isPlayable(int[] coordinates) {
-        gameStage = (QuixoStageModel) model.getGameStage();
+        QuixoStageModel gameStage = (QuixoStageModel) model.getGameStage();
         grid = gameStage.getGrid();
         grid.setValidCells();
         return grid.canReachCell(coordinates[0], coordinates[1]);
     }
 
     public void endOfTurn() {
+        Logger.debug("endOfTurn() called");
+        
+        // Check if game is over first
+        QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
+        if (stageModel.computePartyResult()) {
+            Logger.debug("Game is over");
+            // Game is over - disable all dice
+            for(DiceModel d : stageModel.getDices()){
+                d.setJouable(false);
+                ((DiceLook) view.getElementLook(d)).updateDisplay();
+            }
+            return;
+        }
+
+        // Game continues - move to next player
         model.setNextPlayer();
         Player p = model.getCurrentPlayer();
-        QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
         stageModel.getPlayerName().setText(p.getName());
-        if(p.getType() == Player.COMPUTER){
-            Logger.debug("COMPUTER PLAYS");
-            QuixoDecider1 decider = new QuixoDecider1(model, this);
+        
+        Logger.debug("Current player: " + p.getName() + " (type: " + (p.getType() == Player.COMPUTER ? "COMPUTER" : "HUMAN") + ")");
+
+        // Use GameConfig to determine bot behavior
+        if (p.getType() == Player.COMPUTER) {
+            Logger.debug("COMPUTER PLAYS - disabling all dice");
+
+            // Disable all dice during bot turn
+            for(DiceModel d : stageModel.getDices()){
+                d.setJouable(false);                ((DiceLook) view.getElementLook(d)).updateDisplay();
+            }
+
+            // Choose bot difficulty based on GameConfig and current player
+            Decider decider;
+            if (gameConfig.isConfigured()) {
+                // Determine bot type based on game mode and current player
+                if (gameConfig.getGameMode() == GameConfig.GameMode.PLAYER_VS_HARD ||
+                    (gameConfig.getGameMode() == GameConfig.GameMode.BOT_VS_BOT && p.getName().contains("Hard"))) {
+                    Logger.debug("Using QuixoDecider2 for hard bot: " + p.getName());
+                    decider = new QuixoDecider2(model, this);
+                } else {
+                    Logger.debug("Using QuixoDecider1 for easy bot: " + p.getName());
+                    decider = new QuixoDecider1(model, this);
+                }
+            } else {
+                Logger.debug("Using QuixoDecider1 as default");
+                decider = new QuixoDecider1(model, this);
+            }
+
             ActionPlayer play = new ActionPlayer(model, this, decider, null);
             play.start();
         } else {
-            Logger.debug("PLAYER PLAYS");
-        }
-        if(!stageModel.computePartyResult()){
+            Logger.debug("PLAYER PLAYS - enabling dice for human player");
+            
+            // Enable appropriate dice for human player
             for(DiceModel d : stageModel.getDices()){
                 d.setJouable(false);
                 ((DiceLook) view.getElementLook(d)).updateDisplay();
             }
             grid.setValidCells();
+            Logger.debug("Valid cells set, now enabling playable dice");
             for(DiceModel d : stageModel.getDices()){
                 ((DiceLook) view.getElementLook(d)).changePlayable();
-            }
+            }            Logger.debug("Dice enabled for human player");
         }
     }
 
+    /**
+     * Setup players based on game configuration
+     */
+    public void setupPlayersFromConfig() {
+        if (!gameConfig.isConfigured()) {
+            Logger.debug("Game configuration not set, using default");
+            return;
+        }        // Clear existing players
+        model.getPlayers().clear();
+
+        switch (gameConfig.getGameMode()) {
+            case PVP:
+                model.addHumanPlayer(gameConfig.getPlayer1Name());
+                model.addHumanPlayer(gameConfig.getPlayer2Name());
+                Logger.debug("PvP mode configured");
+                break;
+
+            case PLAYER_VS_EASY:
+                model.addHumanPlayer(gameConfig.getPlayer1Name());
+                model.addComputerPlayer("Easy Bot");
+                Logger.debug("Player vs Easy Bot configured");
+                break;
+
+            case PLAYER_VS_HARD:
+                model.addHumanPlayer(gameConfig.getPlayer1Name());
+                model.addComputerPlayer("Hard Bot");
+                Logger.debug("Player vs Hard Bot configured");
+                break;
+
+            case BOT_VS_BOT:
+                model.addComputerPlayer("Easy Bot");
+                model.addComputerPlayer("Hard Bot");
+                Logger.debug("Bot vs Bot configured");
+                break;
+        }
+    }
+
+    // Setters and getters for configuration
+    public void setGameConfig(GameConfig gameConfig) {
+        this.gameConfig = gameConfig;
+        setupPlayersFromConfig();
+    }
+
+    public GameConfig getGameConfig() {
+        return gameConfig;
+    }
+
+    public Model getModel() {
+        return this.model;
+    }
 }

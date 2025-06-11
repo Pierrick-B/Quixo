@@ -2,11 +2,14 @@ package controller;
 
 import boardifier.control.Controller;
 import boardifier.control.ControllerAction;
+import boardifier.control.Logger;
 import boardifier.model.GameException;
 import boardifier.model.Model;
 import boardifier.view.View;
 import javafx.event.ActionEvent;
+import model.GameConfig;
 import view.QuixoView;
+import view.QuixoRootPane;
 
 /**
  * Action controller for Quixo
@@ -16,33 +19,104 @@ import view.QuixoView;
 public class QuixoControllerAction extends ControllerAction {
 
     private QuixoView quixoView;
+    private GameConfig gameConfig;
 
     public QuixoControllerAction(Model model, View view, Controller control) {
         super(model, view, control);
         quixoView = (QuixoView) view;
+        gameConfig = new GameConfig();
         setMenuHandlers();
+        setGameMenuHandlers();
     }
     
     private void setMenuHandlers() {
         // Handler for "New game"
-        quixoView.getMenuStart().setOnAction(e -> {
+        /*quixoView.getMenuStart().setOnAction(e -> {
             try {
                 control.startGame();
             } catch (GameException err) {
                 System.err.println(err.getMessage());
                 System.exit(1);
             }
-        });
+        });*/
 
         // Handler for "Back to intro"
         quixoView.getMenuIntro().setOnAction(e -> {
             control.stopGame();
             quixoView.resetView();
-        });
-
-        // Handler for "Quit"
+        });        // Handler for "Quit"
         quixoView.getMenuQuit().setOnAction(e -> {
             System.exit(0);
         });
+    }
+
+    /**
+     * Setup handlers for main menu game selection buttons
+     */
+    private void setGameMenuHandlers() {
+        QuixoRootPane rootPane = (QuixoRootPane) view.getRootPane();
+        
+        // Game mode button handlers
+        rootPane.getPvpButton().setOnAction(e -> selectGameMode(GameConfig.GameMode.PVP));
+        rootPane.getPlayerVsEasyButton().setOnAction(e -> selectGameMode(GameConfig.GameMode.PLAYER_VS_EASY));
+        rootPane.getPlayerVsHardButton().setOnAction(e -> selectGameMode(GameConfig.GameMode.PLAYER_VS_HARD));
+        rootPane.getEasyVsHardButton().setOnAction(e -> selectGameMode(GameConfig.GameMode.BOT_VS_BOT));
+        
+        // Start game button handler
+        rootPane.getStartGameButton().setOnAction(e -> startGameWithConfig());
+    }
+
+    /**
+     * Handle game mode selection
+     */
+    private void selectGameMode(GameConfig.GameMode mode) {
+        gameConfig.setGameMode(mode);
+        QuixoRootPane rootPane = (QuixoRootPane) view.getRootPane();
+        
+        // Update UI based on selected mode
+        rootPane.updateButtonStyles(mode.toString());
+        rootPane.showPlayerFields(gameConfig.requiresPlayer1Name(), gameConfig.requiresPlayer2Name());
+        
+        Logger.debug("Game mode selected: " + mode);
+    }
+
+    /**
+     * Start game with current configuration
+     */
+    private void startGameWithConfig() {
+        if (gameConfig.getGameMode() == null) {
+            Logger.debug("No game mode selected");
+            return;
+        }
+        
+        QuixoRootPane rootPane = (QuixoRootPane) view.getRootPane();
+        
+        // Collect player names
+        if (gameConfig.requiresPlayer1Name()) {
+            gameConfig.setPlayer1Name(rootPane.getPlayer1Name());
+        }
+        if (gameConfig.requiresPlayer2Name()) {
+            gameConfig.setPlayer2Name(rootPane.getPlayer2Name());
+        }
+        
+        gameConfig.setConfigured(true);
+        
+        // Pass configuration to main controller
+        if (control instanceof QuixoController) {
+            ((QuixoController) control).setGameConfig(gameConfig);
+        }
+        
+        Logger.debug("Starting game with config: " + gameConfig);
+        
+        // Start the actual game
+        try {
+            control.startGame();
+        } catch (GameException e) {
+            Logger.debug("Error starting game", e);
+        }
+    }
+
+    public GameConfig getGameConfig() {
+        return gameConfig;
     }
 }
