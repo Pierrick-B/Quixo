@@ -7,7 +7,11 @@ import boardifier.model.GameException;
 import boardifier.model.Model;
 import boardifier.view.View;
 import javafx.event.ActionEvent;
+import model.DiceGrid;
+import model.DiceModel;
 import model.GameConfig;
+import model.QuixoStageModel;
+import view.DiceLook;
 import view.QuixoView;
 import view.QuixoRootPane;
 
@@ -30,16 +34,6 @@ public class QuixoControllerAction extends ControllerAction {
     }
     
     private void setMenuHandlers() {
-        // Handler for "New game"
-        /*quixoView.getMenuStart().setOnAction(e -> {
-            try {
-                control.startGame();
-            } catch (GameException err) {
-                System.err.println(err.getMessage());
-                System.exit(1);
-            }
-        });*/
-
         // Handler for "Back to intro"
         quixoView.getMenuIntro().setOnAction(e -> {
             control.stopGame();
@@ -111,6 +105,16 @@ public class QuixoControllerAction extends ControllerAction {
         // Start the actual game
         try {
             control.startGame();
+            QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
+            DiceGrid grid = (DiceGrid) stageModel.getGrid();
+            for(DiceModel d : stageModel.getDices()){
+                d.setJouable(false);
+                ((DiceLook) view.getElementLook(d)).updateDisplay();
+            }
+            grid.setValidCells();
+            for(DiceModel d : stageModel.getDices()) {
+                ((DiceLook) view.getElementLook(d)).changePlayable();
+            }
         } catch (GameException e) {
             Logger.debug("Error starting game", e);
         }
