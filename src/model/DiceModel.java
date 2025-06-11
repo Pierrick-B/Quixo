@@ -36,7 +36,9 @@ public class DiceModel extends GameElement {
 
     public void setJouable(boolean jouable) {
         this.jouable = jouable;
-    }    public void setFace(Face face) {
+    }
+
+    public void setFace(Face face) {
         this.face = face ;
         addChangeFaceEvent();
     }

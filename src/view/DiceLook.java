@@ -44,17 +44,17 @@ public class DiceLook extends ElementLook {
 
     protected void render() {
         DiceModel dice = (DiceModel) element;
-        square = new Rectangle(-width/2,-height/2,width,height);
+        square = new Rectangle(-width / 2, -height / 2, width, height);
 
-        if (dice.getFace() == DiceModel.Face.N) {
+        if(dice.isPlayable()){
+            square.setFill(Color.GREEN);
+        } else if (dice.getFace() == DiceModel.Face.N) {
             square.setFill(Color.WHITE);
-            square.setStroke(Color.BLACK);
-            square.setStrokeWidth(1);
         } else {
             square.setFill(Color.BLACK);
-            square.setStroke(Color.BLACK);
-            square.setStrokeWidth(1);
         }
+        square.setStroke(Color.BLACK);
+        square.setStrokeWidth(1);
         addShape(square);
 
         if (dice.getFace() != DiceModel.Face.N) {
