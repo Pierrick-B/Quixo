@@ -14,6 +14,8 @@ import javafx.scene.input.MouseEvent;
 import model.DiceModel;
 import model.DiceGrid;
 import model.QuixoStageModel;
+import view.DiceLook;
+import view.QuixoStageView;
 
 import java.util.Arrays;
 import java.util.List;
@@ -114,7 +116,10 @@ public class QuixoControllerMouse extends ControllerMouse {
         
         // Calculate possible destinations
         validDestinations = grid.possiblePosition(dice, coords, true);
-        grid.changeColor(false, validDestinations);
+        for(DiceModel d : stageModel.getDices()){
+            ((DiceLook) view.getElementLook(d)).changePlayable();
+        }
+
         
         // Transition to destination selection state
         stageModel.setState(QuixoStageModel.STATE_SELECTDEST);
@@ -161,7 +166,10 @@ public class QuixoControllerMouse extends ControllerMouse {
         }
         
         // Clean up display of possible positions
-        grid.changeColor(true, validDestinations);
+        for(DiceModel d : stageModel.getDices()){
+            d.setJouable(false);
+            ((DiceLook) view.getElementLook(d)).updateDisplay();
+        }
         
         // Reset state
         resetSelection();
