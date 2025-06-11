@@ -18,15 +18,11 @@ public class QuixoStageView extends GameStageView {
     @Override
     public void createLooks() throws GameException {
         QuixoStageModel model = (QuixoStageModel) gameStageModel;
-<<<<<<< HEAD
-=======
-
->>>>>>> 8c8ff32 (change all view, first version)
         addLook(new TextLook(24, "0x000000", model.getPlayerName()));
         addLook(new DiceGridLook(500, model.getGrid()));
 
         for(int i=0;i<25;i++) {
-            addLook(new DiceLook(25, model.getDices()[i]));
+            addLook(new DiceLook(80, model.getDices()[i]));
         }
         Logger.debug("finished creating game stage looks", this);
 
