@@ -67,7 +67,7 @@ public class QuixoStageModel  extends GameStageModel {
         return true;
     }
 
-    public void computePartyResult(){
+    public boolean computePartyResult(){
         int idWinner = -1;
         ArrayList<DiceModel.Face> diagonal1= new ArrayList<>();
         ArrayList<DiceModel.Face> diagonal2 = new ArrayList<>();
@@ -121,9 +121,9 @@ public class QuixoStageModel  extends GameStageModel {
             System.out.println("The winner is player "+(idWinner+1));
             model.setIdWinner(idWinner);
             model.stopStage();
+            return true;
         }
-
-
+        return false;
     }
 
 

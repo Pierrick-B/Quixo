@@ -5,9 +5,10 @@ import boardifier.control.Controller;
 import boardifier.control.Logger;
 import boardifier.model.*;
 import boardifier.view.View;
+import model.DiceModel;
 import model.QuixoStageModel;
 import model.DiceGrid;
-
+import view.DiceLook;
 
 
 /**
@@ -72,7 +73,16 @@ public class QuixoController extends Controller {
         } else {
             Logger.debug("PLAYER PLAYS");
         }
-        stageModel.computePartyResult();
+        if(!stageModel.computePartyResult()){
+            for(DiceModel d : stageModel.getDices()){
+                d.setJouable(false);
+                ((DiceLook) view.getElementLook(d)).updateDisplay();
+            }
+            grid.setValidCells();
+            for(DiceModel d : stageModel.getDices()){
+                ((DiceLook) view.getElementLook(d)).changePlayable();
+            }
+        }
     }
 
 }

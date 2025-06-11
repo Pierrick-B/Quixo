@@ -64,7 +64,6 @@ public class QuixoControllerMouse extends ControllerMouse {
             case QuixoStageModel.STATE_SELECTDICE:
                 handleDiceSelection(elementsAtClick, grid, stageModel);
                 break;
-                
             case QuixoStageModel.STATE_SELECTDEST:
                 handleDestinationSelection(elementsAtClick, grid, stageModel);
                 break;
@@ -80,6 +79,10 @@ public class QuixoControllerMouse extends ControllerMouse {
     private void handleDiceSelection(List<GameElement> elementsAtClick, DiceGrid grid, QuixoStageModel stageModel) {
         for (GameElement element : elementsAtClick) {
             if (element instanceof DiceModel) {
+                for(DiceModel d : stageModel.getDices()){
+                    d.setJouable(false);
+                    ((DiceLook) view.getElementLook(d)).updateDisplay();
+                }
                 DiceModel dice = (DiceModel) element;
                 
                 // Search for dice coordinates in the grid
@@ -115,6 +118,10 @@ public class QuixoControllerMouse extends ControllerMouse {
         dice.setVisible(false);
         
         // Calculate possible destinations
+        for(DiceModel d : stageModel.getDices()){
+            d.setJouable(false);
+            ((DiceLook) view.getElementLook(d)).updateDisplay();
+        }
         validDestinations = grid.possiblePosition(dice, coords, true);
         for(DiceModel d : stageModel.getDices()){
             ((DiceLook) view.getElementLook(d)).changePlayable();

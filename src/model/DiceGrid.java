@@ -25,6 +25,7 @@ public class DiceGrid extends ContainerElement {
         if (valid != null) {
             for(Point p : valid) {
                 reachableCells[p.x][p.y] = true;
+                ((DiceModel) getElement(p.y, p.x)).setJouable(true);
             }
         }
     }
