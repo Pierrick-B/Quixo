@@ -7,6 +7,8 @@ import boardifier.model.GameStageModel;
 import boardifier.model.ContainerElement;
 import boardifier.model.Model;
 import boardifier.model.action.ActionList;
+import boardifier.model.action.GameAction;
+import boardifier.model.animation.AnimationTypes;
 import controller.QuixoController;
 
 import java.util.ArrayList;
@@ -80,25 +82,27 @@ public class DiceGrid extends ContainerElement {
 
         ActionList listeActions = new ActionList();
 
+        listeActions.addAll(ActionFactory.generatePutInContainer(controller, controller.getModel(), dice, "dicegrid", rowDest, colDest, AnimationTypes.MOVE_LINEARPROP, 10));
+
         if (colDice < colDest) {
             for (int i = colDice; i <= colDest - 1; i++) {
                 DiceModel diceBoard = (DiceModel) getElement(rowDest, i + 1);
-                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, rowDest, i)) ;
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, rowDest, i, AnimationTypes.MOVE_LINEARPROP, 10)) ;
             }
         } else if (colDice > colDest) {
             for (int i = colDice; i >= colDest + 1; i--) {
                 DiceModel diceBoard = (DiceModel) getElement(rowDest, i - 1);
-                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, rowDest, i)) ;
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, rowDest, i, AnimationTypes.MOVE_LINEARPROP, 10)) ;
             }
         } else if (rowDice < rowDest) {
             for (int i = rowDice; i <= rowDest - 1; i++) {
                 DiceModel diceBoard = (DiceModel) getElement(i + 1, colDest);
-                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, i, colDest)) ;
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, i, colDest, AnimationTypes.MOVE_LINEARPROP, 10)) ;
             }
         } else if (rowDice > rowDest) {
             for (int i = rowDice; i >= rowDest + 1; i--) {
                 DiceModel diceBoard = (DiceModel) getElement(i - 1, colDest);
-                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, i, colDest)) ;
+                listeActions.addAll(ActionFactory.generateMoveWithinContainer(controller, controller.getModel(), diceBoard, i, colDest, AnimationTypes.MOVE_LINEARPROP, 10)) ;
             }
         } else {
             System.out.println("probleme");
@@ -109,8 +113,6 @@ public class DiceGrid extends ContainerElement {
         } else if (controller.getModel().getIdPlayer() == DiceModel.X_DICE) {
             dice.setFace(DiceModel.Face.X);
         }
-
-        listeActions.addAll(ActionFactory.generatePutInContainer(controller, controller.getModel(), dice, "dicegrid", rowDest, colDest));
 
         return listeActions;
     }
