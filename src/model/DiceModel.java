@@ -13,11 +13,13 @@ public class DiceModel extends GameElement {
     public static enum Face {N, X, O} ;
     private Face face ;
     private boolean jouable;
+    private boolean win;
 
     public DiceModel(GameStageModel gameStageModel) {
         super(gameStageModel);
         face = Face.N ;
         jouable = false;
+        win = false;
     }
 
     public DiceModel(int x, int y, GameStageModel gameStageModel) {
@@ -41,6 +43,14 @@ public class DiceModel extends GameElement {
     public void setFace(Face face) {
         this.face = face ;
         addChangeFaceEvent();
+    }
+
+    public void setWin(boolean win) {
+        this.win = win;
+    }
+
+    public boolean isWin() {
+        return win;
     }
 
     public void update() {

@@ -67,11 +67,15 @@ public class QuixoStageModel  extends GameStageModel {
         return true;
     }
 
-    public boolean computePartyResult(){
+    public ArrayList<ArrayList<DiceModel>> computePartyResult(){
         int idWinner = -1;
         ArrayList<DiceModel.Face> diagonal1= new ArrayList<>();
         ArrayList<DiceModel.Face> diagonal2 = new ArrayList<>();
+        ArrayList<DiceModel> diagonal1Dice= new ArrayList<>();
+        ArrayList<DiceModel> diagonal2Dice = new ArrayList<>();
         ArrayList<DiceModel.Face> faceWinner = new ArrayList<>();
+        ArrayList<ArrayList<DiceModel>> listWin = new ArrayList<>();
+        ArrayList<ArrayList<DiceModel>> listWinFoud = new ArrayList<>();
 
         for (int i=0; i<5; i++){
             DiceModel diceD = (DiceModel) grid.getElement(i, i);
@@ -81,26 +85,36 @@ public class QuixoStageModel  extends GameStageModel {
 
             ArrayList<DiceModel.Face> listrow = new ArrayList<>();
             ArrayList<DiceModel.Face>listcol = new ArrayList<>();
+            ArrayList<DiceModel> listrowDice = new ArrayList<>();
+            ArrayList<DiceModel>listcolDice = new ArrayList<>();
             //row
             for (int j = 0; j<5; j++){
                 DiceModel diceRow = (DiceModel) grid.getElement(i, j);
                 listrow.add(diceRow.getFace());
+                listrowDice.add(diceRow);
                 DiceModel diceCol = (DiceModel) grid.getElement(j, i);
                 listcol.add(diceCol.getFace());
+                listcolDice.add(diceCol);
             }
             if (checkFace(listrow)) {
                 faceWinner.add(listrow.get(0));
+                listWin.add(listrowDice);
             }
             if (checkFace(listcol)) {
                 faceWinner.add(listcol.get(0));
+                listWin.add(listcolDice);
             }
         }
 
         //diagonals
-        if (checkFace(diagonal1))
+        if (checkFace(diagonal1)) {
             faceWinner.add(diagonal1.get(0));
-        if (checkFace(diagonal2))
+            listWin.add(diagonal1Dice);
+        }
+        if (checkFace(diagonal2)) {
             faceWinner.add(diagonal2.get(1));
+            listWin.add(diagonal2Dice);
+        }
         System.out.println(faceWinner);
         System.out.println(model.getIdPlayer());
 
@@ -109,22 +123,33 @@ public class QuixoStageModel  extends GameStageModel {
                 idWinner = 1;
             if (faceWinner.contains(DiceModel.Face.X))
                 idWinner = 0;
+            listWinFoud.add(listWin.get(0));
         }
 
         if ((faceWinner.contains(DiceModel.Face.O)) && (faceWinner.contains(DiceModel.Face.X)))
             if(model.getIdPlayer() == 0) {
                 idWinner = 0;
+                for(ArrayList<DiceModel> row : listWin) {
+                    if(row.get(0).getFace().ordinal()==1){
+                        listWinFoud.add(row);
+                    }
+                }
             } else {
                 idWinner = 1;
+                for(ArrayList<DiceModel> row : listWin) {
+                    if(row.get(0).getFace().ordinal()==2){
+                        listWinFoud.add(row);
+                    }
+                }
             }
 
         if(idWinner != -1){
             System.out.println("The winner is player "+(idWinner+1));
             model.setIdWinner(idWinner);
             model.stopStage();
-            return true;
+            return listWinFoud;
         }
-        return false;
+        return null;
     }
 
 

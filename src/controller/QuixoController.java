@@ -12,6 +12,8 @@ import model.QuixoStageModel;
 import model.DiceGrid;
 import view.DiceLook;
 
+import java.util.ArrayList;
+
 
 /**
  * Main controller for the Quixo game
@@ -46,12 +48,19 @@ public class QuixoController extends Controller {
         
         // Check if game is over first
         QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
-        if (stageModel.computePartyResult()) {
+        ArrayList<ArrayList<DiceModel>> listRowWin = stageModel.computePartyResult();
+        if (listRowWin!=null) {
             Logger.debug("Game is over");
             // Game is over - disable all dice
             for(DiceModel d : stageModel.getDices()){
                 d.setJouable(false);
                 ((DiceLook) view.getElementLook(d)).updateDisplay();
+            }
+            for(ArrayList<DiceModel> row : listRowWin){
+                for(DiceModel d : row){
+                    d.setWin(true);
+                    ((DiceLook) view.getElementLook(d)).updateDisplay();
+                }
             }
             endGame();
             return;
