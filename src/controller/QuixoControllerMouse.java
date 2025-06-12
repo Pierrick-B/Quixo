@@ -131,9 +131,15 @@ public class QuixoControllerMouse extends ControllerMouse {
         // Store the previewed dice
         currentlyPreviewedDice = dice;
         currentlyPreviewedCoords = coords;
+
+        for(DiceModel d : stageModel.getDices()){
+            d.setSelect(false);
+            d.setDestSelect(false);
+            ((DiceLook) view.getElementLook(d)).updateDisplay();
+        }
         
         // Highlight the previewed dice
-        dice.setJouable(true);
+        dice.setSelect(true);
         ((DiceLook) view.getElementLook(dice)).updateDisplay();
         
         // Calculate and highlight possible destinations
@@ -141,7 +147,7 @@ public class QuixoControllerMouse extends ControllerMouse {
         for (int[] destCoord : previewDestinations) {
             DiceModel destDice = (DiceModel) grid.getElement(destCoord[1], destCoord[0]);
             if (destDice != null) {
-                destDice.setJouable(true);
+                destDice.setDestSelect(true);
                 ((DiceLook) view.getElementLook(destDice)).updateDisplay();
             }
         }
@@ -173,6 +179,8 @@ public class QuixoControllerMouse extends ControllerMouse {
         // First, clear all dice highlighting
         for(DiceModel d : stageModel.getDices()){
             d.setJouable(false);
+            d.setDestSelect(false);
+            d.setSelect(false);
             ((DiceLook) view.getElementLook(d)).updateDisplay();
         }
         
