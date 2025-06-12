@@ -214,7 +214,8 @@ public class QuixoControllerMouse extends ControllerMouse {
             
             // Reset all dice jouable status
             for(DiceModel d : stageModel.getDices()){
-                d.setJouable(false);
+                d.setDestSelect(false);
+                d.setSelect(false);
                 ((DiceLook) view.getElementLook(d)).updateDisplay();
             }
         }
