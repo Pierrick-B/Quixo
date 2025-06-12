@@ -45,10 +45,6 @@ public class QuixoControllerKey extends ControllerKey {
         
         // Handle different keys
         switch (event.getCode()) {
-            case ESCAPE:
-                handleEscapeKey(stageModel);
-                break;
-                
             case H:
                 displayHelp();
                 break;
@@ -72,26 +68,12 @@ public class QuixoControllerKey extends ControllerKey {
     }
 
     /**
-     * Handles Escape key to cancel current actions
-     */
-    private void handleEscapeKey(QuixoStageModel stageModel) {
-        if (stageModel.getState() == QuixoStageModel.STATE_SELECTDEST) {
-            // Cancel current selection
-            stageModel.setState(QuixoStageModel.STATE_SELECTDICE);
-            System.out.println("Selection cancelled. Choose a new dice.");
-        } else {
-            System.out.println("Press 'Q' to quit the game.");
-        }
-    }
-
-    /**
      * Displays help with available shortcuts
      */
     private void displayHelp() {
         System.out.println("\n=== HELP - Keyboard shortcuts ===");
         System.out.println("H : Display this help");
-        System.out.println("ESCAPE : Cancel current selection");
-        System.out.println("SPACE : Confirm action (if applicable)");
+        System.out.println("SPACE : Display current action needed");
         System.out.println("R : Propose to restart the game");
         System.out.println("Q : Quit the game");
         System.out.println("==================================\n");
@@ -126,15 +108,15 @@ public class QuixoControllerKey extends ControllerKey {
     private void handleSpaceKey(QuixoStageModel stageModel) {
         switch (stageModel.getState()) {
             case QuixoStageModel.STATE_SELECTDICE:
-                System.out.println("Click on a dice to select it.");
+                System.out.println("Current action: Select a dice to move.");
                 break;
                 
             case QuixoStageModel.STATE_SELECTDEST:
-                System.out.println("Click on a valid destination.");
+                System.out.println("Current action: Select a destination for the dice.");
                 break;
                 
             default:
-                System.out.println("Action not available in current state.");
+                System.out.println("Current action: No action available in current state.");
                 break;
         }
     }
