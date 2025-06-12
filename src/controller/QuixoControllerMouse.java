@@ -98,14 +98,18 @@ public class QuixoControllerMouse extends ControllerMouse {
                 break;
             }
         }
-        
-        if (clickedDice != null && clickedCoords != null && quixoController.isPlayable(clickedCoords)) {
+          if (clickedDice != null && clickedCoords != null && quixoController.isPlayable(clickedCoords)) {
             // Clicked on a playable dice
             if (isDoubleClick && clickedDice == currentlyPreviewedDice) {
                 // Double-click on the currently previewed dice - confirm selection
                 confirmDiceSelection(clickedDice, clickedCoords, grid, stageModel);
+            } else if (clickedDice == currentlyPreviewedDice) {
+                // Single click on already previewed dice - deselect it
+                clearDicePreview(stageModel);
+                showPlayableDice(stageModel);
+                System.out.println("Dice deselected. Select a dice to move.");
             } else {
-                // Single click - show preview
+                // Single click on different dice - show preview
                 previewDiceSelection(clickedDice, clickedCoords, grid, stageModel);
             }
         } else {
@@ -114,6 +118,7 @@ public class QuixoControllerMouse extends ControllerMouse {
                 System.out.println("This dice is not playable!");
             }
             clearDicePreview(stageModel);
+            showPlayableDice(stageModel);
         }
     }
 
@@ -202,8 +207,7 @@ public class QuixoControllerMouse extends ControllerMouse {
         
         System.out.println("Dice selected. Choose a destination.");
     }
-    
-    /**
+      /**
      * Clears dice preview highlighting
      * @param stageModel the stage model
      */
@@ -218,6 +222,18 @@ public class QuixoControllerMouse extends ControllerMouse {
                 d.setSelect(false);
                 ((DiceLook) view.getElementLook(d)).updateDisplay();
             }
+        }
+    }
+
+    /**
+     * Shows playable dice at the beginning of turn
+     * @param stageModel the stage model
+     */
+    private void showPlayableDice(QuixoStageModel stageModel) {
+        DiceGrid grid = stageModel.getGrid();
+        grid.setValidCells();
+        for(DiceModel d : stageModel.getDices()) {
+            ((DiceLook) view.getElementLook(d)).changePlayable();
         }
     }
 
