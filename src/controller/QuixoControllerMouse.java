@@ -31,6 +31,12 @@ public class QuixoControllerMouse extends ControllerMouse {
     private int[] selectedDiceCoords = null;
     private GameElement selectedDice = null;
     private List<int[]> validDestinations = null;
+    
+    // Double-click and preview functionality
+    private DiceModel currentlyPreviewedDice = null;
+    private int[] currentlyPreviewedCoords = null;
+    private long lastClickTime = 0;
+    private static final long DOUBLE_CLICK_INTERVAL = 500; // milliseconds
 
     public QuixoControllerMouse(Model model, View view, Controller control) {
         super(model, view, control);
@@ -62,7 +68,7 @@ public class QuixoControllerMouse extends ControllerMouse {
         // State machine according to current game state
         switch (stageModel.getState()) {
             case QuixoStageModel.STATE_SELECTDICE:
-                handleDiceSelection(elementsAtClick, grid, stageModel);
+                handleDiceSelectionWithPreview(event, elementsAtClick, grid, stageModel);
                 break;
             case QuixoStageModel.STATE_SELECTDEST:
                 handleDestinationSelection(elementsAtClick, grid, stageModel);
@@ -71,41 +77,86 @@ public class QuixoControllerMouse extends ControllerMouse {
     }
 
     /**
-     * Handles dice selection (first phase)
+     * Handles dice selection with preview and double-click confirmation
+     * @param event the mouse event
      * @param elementsAtClick elements under cursor
      * @param grid the game grid
      * @param stageModel the stage model
      */
-    private void handleDiceSelection(List<GameElement> elementsAtClick, DiceGrid grid, QuixoStageModel stageModel) {
+    private void handleDiceSelectionWithPreview(MouseEvent event, List<GameElement> elementsAtClick, DiceGrid grid, QuixoStageModel stageModel) {
+        long currentTime = System.currentTimeMillis();
+        boolean isDoubleClick = (currentTime - lastClickTime) < DOUBLE_CLICK_INTERVAL;
+        lastClickTime = currentTime;
+        
+        // Find clicked dice if any
+        DiceModel clickedDice = null;
+        int[] clickedCoords = null;
         for (GameElement element : elementsAtClick) {
             if (element instanceof DiceModel) {
-                for(DiceModel d : stageModel.getDices()){
-                    d.setJouable(false);
-                    ((DiceLook) view.getElementLook(d)).updateDisplay();
-                }
-                DiceModel dice = (DiceModel) element;
-                
-                // Search for dice coordinates in the grid
-                int[] coords = findDiceCoordinates(dice, grid);
-                if (coords != null && quixoController.isPlayable(coords)) {
-                    // Valid dice selection
-                    selectDice(dice, coords, grid, stageModel);
-                    return;
-                } else {
-                    System.out.println("This dice is not playable!");
-                }
+                clickedDice = (DiceModel) element;
+                clickedCoords = findDiceCoordinates(clickedDice, grid);
+                break;
             }
+        }
+        
+        if (clickedDice != null && clickedCoords != null && quixoController.isPlayable(clickedCoords)) {
+            // Clicked on a playable dice
+            if (isDoubleClick && clickedDice == currentlyPreviewedDice) {
+                // Double-click on the currently previewed dice - confirm selection
+                confirmDiceSelection(clickedDice, clickedCoords, grid, stageModel);
+            } else {
+                // Single click - show preview
+                previewDiceSelection(clickedDice, clickedCoords, grid, stageModel);
+            }
+        } else {
+            // Clicked on empty space or non-playable dice
+            if (clickedDice != null && clickedCoords != null) {
+                System.out.println("This dice is not playable!");
+            }
+            clearDicePreview(stageModel);
         }
     }
 
     /**
-     * Processes valid dice selection
-     * @param dice the selected dice
+     * Shows preview of dice selection and possible destinations
+     * @param dice the dice to preview
      * @param coords its coordinates
-     * @param grid the grid
+     * @param grid the game grid
      * @param stageModel the stage model
      */
-    private void selectDice(DiceModel dice, int[] coords, DiceGrid grid, QuixoStageModel stageModel) {
+    private void previewDiceSelection(DiceModel dice, int[] coords, DiceGrid grid, QuixoStageModel stageModel) {
+        // Clear any previous preview
+        clearDicePreview(stageModel);
+        
+        // Store the previewed dice
+        currentlyPreviewedDice = dice;
+        currentlyPreviewedCoords = coords;
+        
+        // Highlight the previewed dice
+        dice.setJouable(true);
+        ((DiceLook) view.getElementLook(dice)).updateDisplay();
+        
+        // Calculate and highlight possible destinations
+        List<int[]> previewDestinations = grid.possiblePosition(dice, coords, false);
+        for (int[] destCoord : previewDestinations) {
+            DiceModel destDice = (DiceModel) grid.getElement(destCoord[1], destCoord[0]);
+            if (destDice != null) {
+                destDice.setJouable(true);
+                ((DiceLook) view.getElementLook(destDice)).updateDisplay();
+            }
+        }
+        
+        System.out.println("Dice previewed. Double-click to confirm selection.");
+    }
+    
+    /**
+     * Confirms dice selection (on double-click)
+     * @param dice the dice to select
+     * @param coords its coordinates
+     * @param grid the game grid
+     * @param stageModel the stage model
+     */
+    private void confirmDiceSelection(DiceModel dice, int[] coords, DiceGrid grid, QuixoStageModel stageModel) {
         selectedDice = dice;
         selectedDiceCoords = coords;
         
@@ -116,22 +167,49 @@ public class QuixoControllerMouse extends ControllerMouse {
         
         // Make dice invisible during selection/movement
         dice.setVisible(false);
+          // Calculate possible destinations for actual selection
+        validDestinations = grid.possiblePosition(dice, coords, true);
         
-        // Calculate possible destinations
+        // First, clear all dice highlighting
         for(DiceModel d : stageModel.getDices()){
             d.setJouable(false);
             ((DiceLook) view.getElementLook(d)).updateDisplay();
         }
-        validDestinations = grid.possiblePosition(dice, coords, true);
-        for(DiceModel d : stageModel.getDices()){
-            ((DiceLook) view.getElementLook(d)).changePlayable();
+        
+        // Then, highlight only the valid destination dice in green
+        for (int[] destCoord : validDestinations) {
+            DiceModel destDice = (DiceModel) grid.getElement(destCoord[1], destCoord[0]);
+            if (destDice != null) {
+                destDice.setJouable(true);
+                ((DiceLook) view.getElementLook(destDice)).updateDisplay();
+            }
         }
-
+        
+        // Clear preview state
+        currentlyPreviewedDice = null;
+        currentlyPreviewedCoords = null;
         
         // Transition to destination selection state
         stageModel.setState(QuixoStageModel.STATE_SELECTDEST);
         
         System.out.println("Dice selected. Choose a destination.");
+    }
+    
+    /**
+     * Clears dice preview highlighting
+     * @param stageModel the stage model
+     */
+    private void clearDicePreview(QuixoStageModel stageModel) {
+        if (currentlyPreviewedDice != null) {
+            currentlyPreviewedDice = null;
+            currentlyPreviewedCoords = null;
+            
+            // Reset all dice jouable status
+            for(DiceModel d : stageModel.getDices()){
+                d.setJouable(false);
+                ((DiceLook) view.getElementLook(d)).updateDisplay();
+            }
+        }
     }
 
     /**
@@ -218,11 +296,14 @@ public class QuixoControllerMouse extends ControllerMouse {
     }
 
     /**
-     * Resets current selection
+     * Resets current selection and preview
      */
     private void resetSelection() {
         selectedDice = null;
         selectedDiceCoords = null;
         validDestinations = null;
+        currentlyPreviewedDice = null;
+        currentlyPreviewedCoords = null;
+        lastClickTime = 0;
     }
 }
