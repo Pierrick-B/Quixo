@@ -31,12 +31,9 @@ public class QuixoControllerMouse extends ControllerMouse {
     private int[] selectedDiceCoords = null;
     private GameElement selectedDice = null;
     private List<int[]> validDestinations = null;
-    
-    // Double-click and preview functionality
+    // Preview functionality with right-click confirmation
     private DiceModel currentlyPreviewedDice = null;
     private int[] currentlyPreviewedCoords = null;
-    private long lastClickTime = 0;
-    private static final long DOUBLE_CLICK_INTERVAL = 500; // milliseconds
 
     public QuixoControllerMouse(Model model, View view, Controller control) {
         super(model, view, control);
@@ -74,19 +71,15 @@ public class QuixoControllerMouse extends ControllerMouse {
                 handleDestinationSelection(elementsAtClick, grid, stageModel);
                 break;
         }
-    }
-
-    /**
-     * Handles dice selection with preview and double-click confirmation
+    }    /**
+     * Handles dice selection with preview and right-click confirmation
      * @param event the mouse event
      * @param elementsAtClick elements under cursor
      * @param grid the game grid
      * @param stageModel the stage model
      */
     private void handleDiceSelectionWithPreview(MouseEvent event, List<GameElement> elementsAtClick, DiceGrid grid, QuixoStageModel stageModel) {
-        long currentTime = System.currentTimeMillis();
-        boolean isDoubleClick = (currentTime - lastClickTime) < DOUBLE_CLICK_INTERVAL;
-        lastClickTime = currentTime;
+        boolean isRightClick = event.isSecondaryButtonDown();
         
         // Find clicked dice if any
         DiceModel clickedDice = null;
@@ -100,18 +93,19 @@ public class QuixoControllerMouse extends ControllerMouse {
         }
           if (clickedDice != null && clickedCoords != null && quixoController.isPlayable(clickedCoords)) {
             // Clicked on a playable dice
-            if (isDoubleClick && clickedDice == currentlyPreviewedDice) {
-                // Double-click on the currently previewed dice - confirm selection
+            if (isRightClick && clickedDice == currentlyPreviewedDice) {
+                // Right-click on the currently previewed dice - confirm selection
                 confirmDiceSelection(clickedDice, clickedCoords, grid, stageModel);
-            } else if (clickedDice == currentlyPreviewedDice) {
-                // Single click on already previewed dice - deselect it
+            } else if (!isRightClick && clickedDice == currentlyPreviewedDice) {
+                // Left click on already previewed dice - deselect it
                 clearDicePreview(stageModel);
                 showPlayableDice(stageModel);
                 System.out.println("Dice deselected. Select a dice to move.");
-            } else {
-                // Single click on different dice - show preview
+            } else if (!isRightClick) {
+                // Left click on different dice - show preview
                 previewDiceSelection(clickedDice, clickedCoords, grid, stageModel);
             }
+            // Right-click on non-previewed dice does nothing
         } else {
             // Clicked on empty space or non-playable dice
             if (clickedDice != null && clickedCoords != null) {
@@ -157,11 +151,10 @@ public class QuixoControllerMouse extends ControllerMouse {
             }
         }
         
-        System.out.println("Dice previewed. Double-click to confirm selection.");
+        System.out.println("Dice previewed. Right-click to confirm selection.");
     }
-    
-    /**
-     * Confirms dice selection (on double-click)
+      /**
+     * Confirms dice selection (on right-click)
      * @param dice the dice to select
      * @param coords its coordinates
      * @param grid the game grid
@@ -329,6 +322,5 @@ public class QuixoControllerMouse extends ControllerMouse {
         validDestinations = null;
         currentlyPreviewedDice = null;
         currentlyPreviewedCoords = null;
-        lastClickTime = 0;
     }
 }
