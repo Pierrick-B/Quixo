@@ -23,10 +23,9 @@ public class QuixoRootPane extends RootPane {
     private TextField player2Field;
 
     public QuixoRootPane() {
-        super();
-    }@Override
+        super();    }    @Override
     public void createDefaultGroup() {
-        Rectangle frame = new Rectangle(600, 600, Color.LIGHTGREY);
+        Rectangle frame = new Rectangle(600, 600, Color.web("#f4f4f4"));
         Text text = new Text("Quixo");
         text.setFont(new Font("Arial Black", 36));
         text.setFill(Color.DARKBLUE);
@@ -70,9 +69,7 @@ public class QuixoRootPane extends RootPane {
         player1Field.setPrefWidth(220);
         player1Field.setLayoutX(190);
         player1Field.setLayoutY(315);
-        player1Field.setVisible(false);
-
-        player2Label = new Label("Player 2 Name:");
+        player1Field.setVisible(false);        player2Label = new Label("Player 2 Name:");
         player2Label.setFont(new Font("Arial", 14));
         player2Label.setLayoutX(190);
         player2Label.setLayoutY(360);
@@ -88,9 +85,7 @@ public class QuixoRootPane extends RootPane {
         startGameButton.setPrefWidth(180);
         startGameButton.setLayoutX(210);
         startGameButton.setLayoutY(450);
-        startGameButton.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-font-family: 'Arial Black'; -fx-background-color: #4CAF50; -fx-text-fill: white; -fx-border-radius: 10px; -fx-background-radius: 10px;");
-
-        // put shapes in the group
+        startGameButton.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-font-family: 'Arial Black'; -fx-background-color: #4CAF50; -fx-text-fill: white; -fx-border-radius: 10px; -fx-background-radius: 10px;");        // put shapes in the group
         group.getChildren().clear();
         group.getChildren().addAll(frame, text, pvpButton, playerVsEasyButton, 
                                  playerVsHardButton, easyVsHardButton, 
@@ -102,9 +97,7 @@ public class QuixoRootPane extends RootPane {
         pvpButton.setStyle("-fx-font-size: 14px; -fx-font-family: 'Arial'; -fx-background-color: #E3F2FD; -fx-border-color: #2196F3; -fx-border-width: 2px;");
         playerVsEasyButton.setStyle("-fx-font-size: 14px; -fx-font-family: 'Arial'; -fx-background-color: #E8F5E8; -fx-border-color: #4CAF50; -fx-border-width: 2px;");
         playerVsHardButton.setStyle("-fx-font-size: 14px; -fx-font-family: 'Arial'; -fx-background-color: #FFF3E0; -fx-border-color: #FF9800; -fx-border-width: 2px;");
-        easyVsHardButton.setStyle("-fx-font-size: 14px; -fx-font-family: 'Arial'; -fx-background-color: #FCE4EC; -fx-border-color: #E91E63; -fx-border-width: 2px;");
-
-        // Highlight selected button
+        easyVsHardButton.setStyle("-fx-font-size: 14px; -fx-font-family: 'Arial'; -fx-background-color: #FCE4EC; -fx-border-color: #E91E63; -fx-border-width: 2px;");        // Highlight selected button (only if a valid mode is provided)
         String selectedStyle = "-fx-font-size: 14px; -fx-font-family: 'Arial'; -fx-background-color: #FFEB3B; -fx-border-color: #FF5722; -fx-border-width: 3px; -fx-font-weight: bold;";
         
         switch (selectedGameMode) {
@@ -120,6 +113,9 @@ public class QuixoRootPane extends RootPane {
             case "BOT_VS_BOT":
                 easyVsHardButton.setStyle(selectedStyle);
                 break;
+            default:
+                // For empty string or unknown modes, keep all buttons at default style
+                break;
         }
     }
 
@@ -134,6 +130,25 @@ public class QuixoRootPane extends RootPane {
         } else if (showPlayer1 && showPlayer2) {
             player1Label.setText("Player 1 Name:");
         }
+    }    
+    
+    /**
+     * Reset the display to show the main menu without recreating the buttons
+     * This preserves event handlers while restoring the main menu appearance
+     */
+    public void returnToMainMenu() {
+        // Call resetToDefault to restore the main menu display
+        resetToDefault();
+        
+        // Clear any previous player names
+        player1Field.clear();
+        player2Field.clear();
+        
+        // Hide all player input fields initially
+        showPlayerFields(false, false);
+        
+        // Reset all button styles to default (no selection)
+        updateButtonStyles("");
     }
 
     // Getters for the buttons

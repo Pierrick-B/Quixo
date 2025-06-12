@@ -32,13 +32,19 @@ public class QuixoControllerAction extends ControllerAction {
         setMenuHandlers();
         setGameMenuHandlers();
     }
-    
-    private void setMenuHandlers() {
-        // Handler for "Back to intro"
+      private void setMenuHandlers() {
+        // Handler for "New Game"
+        quixoView.getMenuNewGame().setOnAction(e -> {
+            if (control instanceof QuixoController) {
+                ((QuixoController) control).restartGame();
+            }
+        });        // Handler for "Back to intro"
         quixoView.getMenuIntro().setOnAction(e -> {
             control.stopGame();
-            quixoView.resetView();
-        });        // Handler for "Quit"
+            // Ne pas appeler resetView() car cela détruit les gestionnaires d'événements
+            // quixoView.resetView();
+            resetMenuToInitialState();
+        });// Handler for "Quit"
         quixoView.getMenuQuit().setOnAction(e -> {
             System.exit(0);
         });
@@ -114,10 +120,36 @@ public class QuixoControllerAction extends ControllerAction {
             grid.setValidCells();
             for(DiceModel d : stageModel.getDices()) {
                 ((DiceLook) view.getElementLook(d)).changePlayable();
-            }
-        } catch (GameException e) {
+            }        } catch (GameException e) {
             Logger.debug("Error starting game", e);
         }
+    }
+
+    /**
+     * Reset the menu to its initial state when returning from a game
+     * This allows the user to select any game mode and enter player names again
+     */
+    private void resetMenuToInitialState() {
+        // Create a new GameConfig to reset all previous configurations
+        gameConfig = new GameConfig();
+        
+        // Also reset the configuration in the main controller
+        if (control instanceof QuixoController) {
+            ((QuixoController) control).resetGameConfig();
+        }
+        
+        QuixoRootPane rootPane = (QuixoRootPane) view.getRootPane();
+        
+        // Return to main menu (this will recreate the display)
+        rootPane.returnToMainMenu();
+        
+        // Reconfigure event handlers since buttons were recreated
+        setGameMenuHandlers();
+        
+        // Reset window size to menu dimensions
+        view.getStage().sizeToScene();
+        
+        Logger.debug("Menu reset to initial state - ready for new game configuration");
     }
 
     public GameConfig getGameConfig() {

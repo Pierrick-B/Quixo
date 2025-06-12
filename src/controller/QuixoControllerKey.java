@@ -101,14 +101,23 @@ public class QuixoControllerKey extends ControllerKey {
      * Handles restart request
      */
     private void handleRestartRequest() {
-        System.out.println("Faire le truc pour restart");
+        if (control instanceof QuixoController) {
+            QuixoController quixoController = (QuixoController) control;
+            if (quixoController.getGameConfig() != null && quixoController.getGameConfig().isConfigured()) {
+                System.out.println("Restarting the game...");
+                quixoController.restartGame();
+            } else {
+                System.out.println("No game configuration available to restart.");
+            }
+        }
     }
 
     /**
      * Handles quit request
      */
     private void handleQuitRequest() {
-        System.out.println("Faire le truc pour quitter");
+        System.out.println("Quitting the game...");
+        System.exit(0);
     }
 
     /**

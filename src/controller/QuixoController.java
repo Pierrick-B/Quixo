@@ -151,13 +151,66 @@ public class QuixoController extends Controller {
                 model.addComputerPlayer("Hard Bot");
                 Logger.debug("Bot vs Bot configured");
                 break;
+        }    }    
+    
+    /**
+     * Set the game configuration
+     */
+    public void setGameConfig(GameConfig config) {
+        if (config != null && config.isConfigured()) {
+            this.gameConfig = config;
+            setupPlayersFromConfig();
+            Logger.debug("Game configuration set: " + config);
+        } else {
+            Logger.debug("Invalid game configuration provided");
         }
     }
-
-    // Setters and getters for configuration
-    public void setGameConfig(GameConfig gameConfig) {
-        this.gameConfig = gameConfig;
-        setupPlayersFromConfig();
+    
+    /**
+     * Reset the game configuration to default state
+     */
+    public void resetGameConfig() {
+        this.gameConfig = new GameConfig();
+        Logger.debug("Game configuration reset to default");
+    }
+    
+    /**
+     * Restart the game with the current configuration
+     * This method can be called from menu to restart a game without going back to main menu
+     */
+    public void restartGame() {
+        if (gameConfig != null && gameConfig.isConfigured()) {
+            Logger.debug("Restarting game with current config: " + gameConfig);
+            
+            // Stop current game
+            stopGame();
+            
+            // Setup players again with the same configuration
+            setupPlayersFromConfig();
+            
+            // Start a new game
+            try {
+                startGame();
+                QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
+                DiceGrid grid = stageModel.getGrid();
+                
+                // Initialize the dice state
+                for(DiceModel d : stageModel.getDices()){
+                    d.setJouable(false);
+                    ((DiceLook) view.getElementLook(d)).updateDisplay();
+                }
+                grid.setValidCells();
+                for(DiceModel d : stageModel.getDices()) {
+                    ((DiceLook) view.getElementLook(d)).changePlayable();
+                }
+                
+                Logger.debug("Game restarted successfully");
+            } catch (GameException e) {
+                Logger.debug("Error restarting game", e);
+            }
+        } else {
+            Logger.debug("Cannot restart: no valid game configuration");
+        }
     }
 
     public GameConfig getGameConfig() {
