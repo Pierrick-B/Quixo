@@ -53,6 +53,7 @@ public class QuixoController extends Controller {
                 d.setJouable(false);
                 ((DiceLook) view.getElementLook(d)).updateDisplay();
             }
+            endGame();
             return;
         }
 
