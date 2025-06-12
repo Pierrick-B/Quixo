@@ -46,8 +46,14 @@ public class DiceLook extends ElementLook {
         DiceModel dice = (DiceModel) element;
         square = new Rectangle(-width / 2, -height / 2, width, height);
 
+
+
         if (dice.isWin()){
             square.setFill(Color.RED);
+        } else if (dice.isSelect()){
+            square.setFill(Color.BLUE);
+        } else if (dice.isDestSelect()){
+            square.setFill(Color.LIGHTBLUE);
         } else if(dice.isPlayable()){
             square.setFill(Color.GREEN);
         } else if (dice.getFace() == DiceModel.Face.N) {

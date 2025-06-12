@@ -14,6 +14,8 @@ public class DiceModel extends GameElement {
     private Face face ;
     private boolean jouable;
     private boolean win;
+    private boolean select;
+    private boolean destSelect;
 
     public DiceModel(GameStageModel gameStageModel) {
         super(gameStageModel);
@@ -49,8 +51,24 @@ public class DiceModel extends GameElement {
         this.win = win;
     }
 
+    public void setSelect(boolean select) {
+        this.select = select;
+    }
+
+    public void setDestSelect(boolean destSelect) {
+        this.destSelect = destSelect;
+    }
+
     public boolean isWin() {
         return win;
+    }
+
+    public boolean isSelect() {
+        return select;
+    }
+
+    public boolean isDestSelect() {
+        return destSelect;
     }
 
     public void update() {
