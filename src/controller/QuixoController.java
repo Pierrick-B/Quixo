@@ -80,9 +80,7 @@ public class QuixoController extends Controller {
             // Disable all dice during bot turn
             for(DiceModel d : stageModel.getDices()){
                 d.setJouable(false);                ((DiceLook) view.getElementLook(d)).updateDisplay();
-            }
-
-            // Choose bot difficulty based on GameConfig and current player
+            }            // Choose bot difficulty based on GameConfig and current player
             Decider decider;
             if (gameConfig.isConfigured()) {
                 // Determine bot type based on game mode and current player
@@ -97,9 +95,10 @@ public class QuixoController extends Controller {
             } else {
                 Logger.debug("Using QuixoDecider1 as default");
                 decider = new QuixoDecider1(model, this);
-            }
-
-            ActionPlayer play = new ActionPlayer(model, this, decider, null);
+            }            // Use QuixoActionPlayer with delay for all bot modes
+            // This includes BOT_VS_BOT, PLAYER_VS_EASY, and PLAYER_VS_HARD
+            Logger.debug("Using QuixoActionPlayer with delay for mode: " + gameConfig.getGameMode());
+            QuixoActionPlayer play = new QuixoActionPlayer(model, this, decider, null);
             play.start();
         } else {
             Logger.debug("PLAYER PLAYS - enabling dice for human player");

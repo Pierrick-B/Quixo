@@ -107,8 +107,7 @@ public class QuixoControllerAction extends ControllerAction {
         }
         
         Logger.debug("Starting game with config: " + gameConfig);
-        
-        // Start the actual game
+          // Start the actual game
         try {
             control.startGame();
             QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
@@ -118,9 +117,45 @@ public class QuixoControllerAction extends ControllerAction {
                 ((DiceLook) view.getElementLook(d)).updateDisplay();
             }
             grid.setValidCells();
-            for(DiceModel d : stageModel.getDices()) {
-                ((DiceLook) view.getElementLook(d)).changePlayable();
-            }        } catch (GameException e) {
+              // Handle different game modes
+            switch (gameConfig.getGameMode()) {
+                case BOT_VS_BOT:
+                    // For bot vs bot mode, trigger the first bot move with a small delay
+                    // This ensures the board is visible before the first move
+                    new Thread(() -> {
+                        try {
+                            // Give UI time to render
+                            Thread.sleep(500);
+                            // Then trigger the endOfTurn which will make the first bot play
+                            if (control instanceof QuixoController) {
+                                javafx.application.Platform.runLater(() -> {
+                                    ((QuixoController) control).endOfTurn();
+                                });
+                            }
+                        }
+                        catch (InterruptedException e) {
+                            Logger.info("Bot initial delay interrupted: " + e.getMessage());
+                        }
+                    }).start();
+                    break;
+                    
+                case PLAYER_VS_EASY:
+                case PLAYER_VS_HARD:
+                    // For human vs bot modes, enable playable dice for the human player
+                    for(DiceModel d : stageModel.getDices()) {
+                        ((DiceLook) view.getElementLook(d)).changePlayable();
+                    }
+                    break;
+                    
+                case PVP:
+                default:
+                    // For PvP mode, enable playable dice for the first player
+                    for(DiceModel d : stageModel.getDices()) {
+                        ((DiceLook) view.getElementLook(d)).changePlayable();
+                    }
+                    break;
+            }
+        } catch (GameException e) {
             Logger.debug("Error starting game", e);
         }
     }
