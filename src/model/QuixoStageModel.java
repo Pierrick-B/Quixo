@@ -130,16 +130,16 @@ public class QuixoStageModel  extends GameStageModel {
 
         if ((faceWinner.contains(DiceModel.Face.O)) && (faceWinner.contains(DiceModel.Face.X)))
             if(model.getIdPlayer() == 0) {
-                idWinner = 0;
+                idWinner = 1;
                 for(ArrayList<DiceModel> row : listWin) {
-                    if(row.get(0).getFace().ordinal()==1){
+                    if(row.get(0).getFace().ordinal()==2){
                         listWinFoud.add(row);
                     }
                 }
             } else {
-                idWinner = 1;
+                idWinner = 0;
                 for(ArrayList<DiceModel> row : listWin) {
-                    if(row.get(0).getFace().ordinal()==2){
+                    if(row.get(0).getFace().ordinal()==1){
                         listWinFoud.add(row);
                     }
                 }
