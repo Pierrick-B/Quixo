@@ -118,18 +118,22 @@ public class QuixoControllerAction extends ControllerAction {
             }
             grid.setValidCells();
               // Handle different game modes
-            switch (gameConfig.getGameMode()) {
-                case BOT_VS_BOT:
+            switch (gameConfig.getGameMode()) {                case BOT_VS_BOT:
                     // For bot vs bot mode, trigger the first bot move with a small delay
                     // This ensures the board is visible before the first move
                     new Thread(() -> {
                         try {
                             // Give UI time to render
                             Thread.sleep(500);
-                            // Then trigger the endOfTurn which will make the first bot play
+                            
+                            // Simply trigger endOfTurn which will handle both players correctly
                             if (control instanceof QuixoController) {
+                                // Note: We don't need to call setNextPlayer() before the first bot plays
+                                // The first player in the list (Easy Bot) should play first
                                 javafx.application.Platform.runLater(() -> {
-                                    ((QuixoController) control).endOfTurn();
+                                    QuixoController qController = (QuixoController)control;
+                                    // Call this special method to make the first bot play
+                                    qController.makeBotPlay();
                                 });
                             }
                         }

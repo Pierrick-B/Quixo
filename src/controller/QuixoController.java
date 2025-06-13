@@ -5,6 +5,7 @@ import boardifier.control.Controller;
 import boardifier.control.Decider;
 import boardifier.control.Logger;
 import boardifier.model.*;
+import boardifier.model.Player;
 import boardifier.view.View;
 import model.DiceModel;
 import model.GameConfig;
@@ -143,12 +144,11 @@ public class QuixoController extends Controller {
                 model.addHumanPlayer(gameConfig.getPlayer1Name());
                 model.addComputerPlayer("Hard Bot");
                 Logger.debug("Player vs Hard Bot configured");
-                break;
-
-            case BOT_VS_BOT:
-                model.addComputerPlayer("Easy Bot");
-                model.addComputerPlayer("Hard Bot");
-                Logger.debug("Bot vs Bot configured");
+                break;            case BOT_VS_BOT:
+                // Ensure "Easy Bot" is always the first player (X) in bot vs bot mode
+                model.addComputerPlayer("Easy Bot");  // 1st player - X
+                model.addComputerPlayer("Hard Bot");  // 2nd player - O
+                Logger.debug("Bot vs Bot configured - 'Easy Bot' plays X, 'Hard Bot' plays O");
                 break;
         }    }    
     
@@ -192,15 +192,35 @@ public class QuixoController extends Controller {
                 startGame();
                 QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
                 DiceGrid grid = stageModel.getGrid();
-                
-                // Initialize the dice state
+                  // Initialize the dice state
                 for(DiceModel d : stageModel.getDices()){
                     d.setJouable(false);
                     ((DiceLook) view.getElementLook(d)).updateDisplay();
                 }
                 grid.setValidCells();
-                for(DiceModel d : stageModel.getDices()) {
-                    ((DiceLook) view.getElementLook(d)).changePlayable();
+                
+                // Handle game restart based on game mode
+                if (gameConfig.getGameMode() == GameConfig.GameMode.BOT_VS_BOT) {
+                    // For bot vs bot mode, trigger the first bot move after a short delay
+                    // This mimics the behavior when starting a new game
+                    new Thread(() -> {
+                        try {
+                            // Give UI time to render
+                            Thread.sleep(500);
+                            // Then trigger the endOfTurn which will make the first bot play
+                            javafx.application.Platform.runLater(() -> {
+                                endOfTurn();
+                            });
+                        }
+                        catch (InterruptedException e) {
+                            Logger.info("Bot initial delay interrupted: " + e.getMessage());
+                        }
+                    }).start();
+                } else {
+                    // For human player modes, enable playable dice
+                    for(DiceModel d : stageModel.getDices()) {
+                        ((DiceLook) view.getElementLook(d)).changePlayable();
+                    }
                 }
                 
                 Logger.debug("Game restarted successfully");
@@ -214,9 +234,66 @@ public class QuixoController extends Controller {
 
     public GameConfig getGameConfig() {
         return gameConfig;
-    }
-
-    public Model getModel() {
+    }    public Model getModel() {
         return this.model;
+    }
+    
+    /**
+     * Make the first bot play in BOT_VS_BOT mode
+     * This method is called from QuixoControllerAction when starting a new game in BOT_VS_BOT mode
+     * It ensures the grid is properly initialized before the bot makes its first move
+     */
+    public void makeBotPlay() {
+        Logger.debug("Making bot play first move");
+        
+        // Ensure we're in the right game mode
+        if (gameConfig.getGameMode() != GameConfig.GameMode.BOT_VS_BOT) {
+            Logger.debug("Not in BOT_VS_BOT mode, ignoring makeBotPlay call");
+            return;
+        }
+        
+        // Get the current stage model and ensure it's properly initialized
+        QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
+        if (stageModel == null) {
+            Logger.debug("StageModel is null, cannot make bot play");
+            return;
+        }
+        
+        // Get the current player (should be first bot)
+        if (model.getCurrentPlayer() == null || model.getCurrentPlayer().getType() != Player.COMPUTER) {
+            Logger.debug("Current player is not a bot, cannot make bot play");
+            return;
+        }
+        
+        // Make sure grid is initialized
+        DiceGrid grid = stageModel.getGrid();
+        if (grid == null) {
+            Logger.debug("Grid is null, cannot make bot play");
+            return;
+        }
+        
+        // Initialize the grid's valid cells
+        grid.setValidCells();
+        
+        // Disable all dice during bot turn
+        for(DiceModel d : stageModel.getDices()){
+            d.setJouable(false);
+            ((DiceLook) view.getElementLook(d)).updateDisplay();
+        }
+        
+        // Determine which bot is playing (should be Easy Bot)
+        Decider decider;
+        if (model.getCurrentPlayer().getName().contains("Hard")) {
+            Logger.debug("Using QuixoDecider2 for first bot move");
+            decider = new QuixoDecider2(model, this);
+        } else {
+            Logger.debug("Using QuixoDecider1 for first bot move");
+            decider = new QuixoDecider1(model, this);
+        }
+        
+        // Use QuixoActionPlayer with delay for consistent behavior
+        Logger.debug("Starting first bot move with QuixoActionPlayer");
+        QuixoActionPlayer play = new QuixoActionPlayer(model, this, decider, null);
+        play.start();
     }
 }

@@ -30,29 +30,30 @@ public class QuixoControllerKey extends ControllerKey {
      * @param event the keyboard event
      */
     @Override
-    public void handle(KeyEvent event) {
-        // Filtering based on event capture state
+    public void handle(KeyEvent event) {        // Filtering based on event capture state
         if (!model.isCaptureKeyEvent()) return;
         
         // Debug logging
         Logger.debug("Key pressed: " + event.getCode().toString());
         
-        // Check that it's a human player's turn
+        // Check which key was pressed
+        if (event.getCode() == KeyCode.R) {
+            // R key should work even during bot turns for restarting
+            handleRestartRequest();
+            return;
+        } else if (event.getCode() == KeyCode.H) {
+            // Help can be shown anytime
+            displayHelp();
+            return;
+        }
+        
+        // For other keys, check that it's a human player's turn
         Player currentPlayer = model.getCurrentPlayer();
         if (currentPlayer.getType() != Player.HUMAN) return;
         
         QuixoStageModel stageModel = (QuixoStageModel) model.getGameStage();
-        
-        // Handle different keys
-        switch (event.getCode()) {
-            case H:
-                displayHelp();
-                break;
-                
-            case R:
-                handleRestartRequest();
-                break;
-                
+          // Handle other keys
+        switch (event.getCode()) {                
             case Q:
                 handleQuitRequest();
                 break;
