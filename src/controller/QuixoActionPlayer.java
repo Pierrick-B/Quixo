@@ -17,7 +17,7 @@ import java.util.List;
  */
 public class QuixoActionPlayer extends ActionPlayer {
     
-    private static final long BOT_MOVE_DELAY_MS = 1000; // 1 second delay between bot moves
+    public static final long BOT_MOVE_DELAY_MS = 1000; // 1 second delay between bot moves
     
     public QuixoActionPlayer(Model model, Controller control, Decider decider, ActionList preActions) {
         super(model, control, decider, preActions);

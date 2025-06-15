@@ -22,8 +22,8 @@ import view.QuixoRootPane;
  */
 public class QuixoControllerAction extends ControllerAction {
 
-    private QuixoView quixoView;
-    private GameConfig gameConfig;
+    public QuixoView quixoView;
+    public GameConfig gameConfig;
 
     public QuixoControllerAction(Model model, View view, Controller control) {
         super(model, view, control);
@@ -32,7 +32,7 @@ public class QuixoControllerAction extends ControllerAction {
         setMenuHandlers();
         setGameMenuHandlers();
     }
-      private void setMenuHandlers() {
+      public void setMenuHandlers() {
         // Handler for "New Game"
         quixoView.getMenuNewGame().setOnAction(e -> {
             if (control instanceof QuixoController) {
@@ -53,7 +53,7 @@ public class QuixoControllerAction extends ControllerAction {
     /**
      * Setup handlers for main menu game selection buttons
      */
-    private void setGameMenuHandlers() {
+    public void setGameMenuHandlers() {
         QuixoRootPane rootPane = (QuixoRootPane) view.getRootPane();
         
         // Game mode button handlers
@@ -69,7 +69,7 @@ public class QuixoControllerAction extends ControllerAction {
     /**
      * Handle game mode selection
      */
-    private void selectGameMode(GameConfig.GameMode mode) {
+    public void selectGameMode(GameConfig.GameMode mode) {
         gameConfig.setGameMode(mode);
         QuixoRootPane rootPane = (QuixoRootPane) view.getRootPane();
         
@@ -83,7 +83,7 @@ public class QuixoControllerAction extends ControllerAction {
     /**
      * Start game with current configuration
      */
-    private void startGameWithConfig() {
+    public void startGameWithConfig() {
         if (gameConfig.getGameMode() == null) {
             Logger.debug("No game mode selected");
             return;
@@ -168,7 +168,7 @@ public class QuixoControllerAction extends ControllerAction {
      * Reset the menu to its initial state when returning from a game
      * This allows the user to select any game mode and enter player names again
      */
-    private void resetMenuToInitialState() {
+    public void resetMenuToInitialState() {
         // Create a new GameConfig to reset all previous configurations
         gameConfig = new GameConfig();
         

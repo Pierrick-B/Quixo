@@ -27,13 +27,13 @@ import java.util.List;
  */
 public class QuixoControllerMouse extends ControllerMouse {
 
-    private QuixoController quixoController;
-    private int[] selectedDiceCoords = null;
-    private GameElement selectedDice = null;
-    private List<int[]> validDestinations = null;
+    public QuixoController quixoController;
+    public int[] selectedDiceCoords = null;
+    public GameElement selectedDice = null;
+    public List<int[]> validDestinations = null;
     // Preview functionality with right-click confirmation
-    private DiceModel currentlyPreviewedDice = null;
-    private int[] currentlyPreviewedCoords = null;
+    public DiceModel currentlyPreviewedDice = null;
+    public int[] currentlyPreviewedCoords = null;
 
     public QuixoControllerMouse(Model model, View view, Controller control) {
         super(model, view, control);
@@ -78,7 +78,7 @@ public class QuixoControllerMouse extends ControllerMouse {
      * @param grid the game grid
      * @param stageModel the stage model
      */
-    private void handleDiceSelectionWithPreview(MouseEvent event, List<GameElement> elementsAtClick, DiceGrid grid, QuixoStageModel stageModel) {
+    public void handleDiceSelectionWithPreview(MouseEvent event, List<GameElement> elementsAtClick, DiceGrid grid, QuixoStageModel stageModel) {
         boolean isRightClick = event.isSecondaryButtonDown();
         
         // Find clicked dice if any
@@ -123,7 +123,7 @@ public class QuixoControllerMouse extends ControllerMouse {
      * @param grid the game grid
      * @param stageModel the stage model
      */
-    private void previewDiceSelection(DiceModel dice, int[] coords, DiceGrid grid, QuixoStageModel stageModel) {
+    public void previewDiceSelection(DiceModel dice, int[] coords, DiceGrid grid, QuixoStageModel stageModel) {
         // Clear any previous preview
         clearDicePreview(stageModel);
         
@@ -160,7 +160,7 @@ public class QuixoControllerMouse extends ControllerMouse {
      * @param grid the game grid
      * @param stageModel the stage model
      */
-    private void confirmDiceSelection(DiceModel dice, int[] coords, DiceGrid grid, QuixoStageModel stageModel) {
+    public void confirmDiceSelection(DiceModel dice, int[] coords, DiceGrid grid, QuixoStageModel stageModel) {
         selectedDice = dice;
         selectedDiceCoords = coords;
         
@@ -204,7 +204,7 @@ public class QuixoControllerMouse extends ControllerMouse {
      * Clears dice preview highlighting
      * @param stageModel the stage model
      */
-    private void clearDicePreview(QuixoStageModel stageModel) {
+    public void clearDicePreview(QuixoStageModel stageModel) {
         if (currentlyPreviewedDice != null) {
             currentlyPreviewedDice = null;
             currentlyPreviewedCoords = null;
@@ -222,7 +222,7 @@ public class QuixoControllerMouse extends ControllerMouse {
      * Shows playable dice at the beginning of turn
      * @param stageModel the stage model
      */
-    private void showPlayableDice(QuixoStageModel stageModel) {
+    public void showPlayableDice(QuixoStageModel stageModel) {
         DiceGrid grid = stageModel.getGrid();
         grid.setValidCells();
         for(DiceModel d : stageModel.getDices()) {
@@ -236,7 +236,7 @@ public class QuixoControllerMouse extends ControllerMouse {
      * @param grid the game grid
      * @param stageModel the stage model
      */
-    private void handleDestinationSelection(List<GameElement> elementsAtClick, DiceGrid grid, QuixoStageModel stageModel) {
+    public void handleDestinationSelection(List<GameElement> elementsAtClick, DiceGrid grid, QuixoStageModel stageModel) {
         // Search for valid position among clicked elements
         for (GameElement element : elementsAtClick) {
             if (element instanceof DiceModel) {
@@ -259,7 +259,7 @@ public class QuixoControllerMouse extends ControllerMouse {
      * @param grid the grid
      * @param stageModel the stage model
      */
-    private void executeMoveToDestination(int[] destCoords, DiceGrid grid, QuixoStageModel stageModel) {
+    public void executeMoveToDestination(int[] destCoords, DiceGrid grid, QuixoStageModel stageModel) {
         // Execute movement via grid
         grid.pushDice((DiceModel) selectedDice, selectedDiceCoords[0], selectedDiceCoords[1], destCoords[0], destCoords[1], quixoController);
         
@@ -285,7 +285,7 @@ public class QuixoControllerMouse extends ControllerMouse {
      * @param grid the game grid
      * @return coordinates [x, y] or null if not found
      */
-    private int[] findDiceCoordinates(DiceModel dice, DiceGrid grid) {
+    public int[] findDiceCoordinates(DiceModel dice, DiceGrid grid) {
         for (int i = 0; i < 5; i++) {
             for (int j = 0; j < 5; j++) {
                 if (grid.getElement(i, j) == dice) {
@@ -301,7 +301,7 @@ public class QuixoControllerMouse extends ControllerMouse {
      * @param coords coordinates to check
      * @return true if destination is valid
      */
-    private boolean isValidDestination(int[] coords) {
+    public boolean isValidDestination(int[] coords) {
         if (validDestinations == null || coords == null)
             return false;
         
@@ -316,7 +316,7 @@ public class QuixoControllerMouse extends ControllerMouse {
     /**
      * Resets current selection and preview
      */
-    private void resetSelection() {
+    public void resetSelection() {
         selectedDice = null;
         selectedDiceCoords = null;
         validDestinations = null;
