@@ -70,12 +70,12 @@ public class QuixoDecider1UnitTest {
         doReturn(possiblePos).when(grid).possiblePosition(eq(dice), any(int[].class), eq(false));
 
         ActionList pushActions = new ActionList();
-        doReturn(pushActions).when(grid).createPushDiceActions(eq(dice), anyInt(), anyInt(), anyInt(), anyInt(), eq(controller));
+        doReturn(pushActions).when(grid).createPushDiceActions(eq(dice), anyInt(), anyInt(), anyInt(), anyInt(), (QuixoController) eq(controller));
 
         ActionList result = decider.decide();
 
         assertNotNull(result);
-        assertTrue(result.size() >= 0);
+        assertTrue(result.getActions().size() >= 0);
 
     }
 
