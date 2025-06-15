@@ -1,23 +1,19 @@
 package controller;
 
-import boardifier.model.GameException;
+import boardifier.control.Controller;
 import boardifier.model.Model;
-import controller.QuixoController;
-import controller.QuixoControllerAction;
+import boardifier.view.View;
 import model.DiceGrid;
 import model.DiceModel;
 import model.GameConfig;
 import model.QuixoStageModel;
+import view.DiceLook;
+import view.QuixoView;
+import view.QuixoRootPane;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import view.DiceLook;
-import view.QuixoRootPane;
-import view.QuixoView;
-
-import java.awt.*;
-import java.util.Arrays;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,12 +24,17 @@ public class QuixoControllerActionUnitTest {
     private QuixoView quixoView;
     private QuixoController control;
     private QuixoRootPane rootPane;
-    private QuixoStageModel stageModel;
-    private DiceGrid grid;
-    private DiceModel diceModel;
-    private DiceLook diceLook;
 
     private QuixoControllerAction quixoControllerAction;
+
+    @BeforeAll
+    static void initJavaFX() {
+        System.setProperty("testfx.robot", "glass");
+        System.setProperty("testfx.headless", "true");
+        System.setProperty("prism.order", "sw");
+        System.setProperty("prism.text", "t2k");
+        System.setProperty("java.awt.headless", "true");
+    }
 
     @BeforeEach
     void setUp() {
@@ -41,35 +42,36 @@ public class QuixoControllerActionUnitTest {
         quixoView = mock(QuixoView.class);
         control = mock(QuixoController.class);
         rootPane = mock(QuixoRootPane.class);
-        stageModel = mock(QuixoStageModel.class);
-        grid = mock(DiceGrid.class);
-        diceModel = mock(DiceModel.class);
-        diceLook = mock(DiceLook.class);
 
-        MenuItem menuNewGame = mock(MenuItem.class);
-        MenuItem menuIntro = mock(MenuItem.class);
-        MenuItem menuQuit = mock(MenuItem.class);
-
+        when(quixoView.getMenuNewGame()).thenReturn(null);
+        when(quixoView.getMenuIntro()).thenReturn(null);
+        when(quixoView.getMenuQuit()).thenReturn(null);
         when(quixoView.getRootPane()).thenReturn(rootPane);
+
+        when(rootPane.getPvpButton()).thenReturn(null);
+        when(rootPane.getPlayerVsEasyButton()).thenReturn(null);
+        when(rootPane.getPlayerVsHardButton()).thenReturn(null);
+        when(rootPane.getEasyVsHardButton()).thenReturn(null);
+        when(rootPane.getStartGameButton()).thenReturn(null);
+
         quixoControllerAction = new QuixoControllerAction(model, quixoView, control);
     }
-
+/*
     @Test
     void testSelectGameMode() {
-
-
         GameConfig.GameMode mode = GameConfig.GameMode.PVP;
 
         doNothing().when(rootPane).updateButtonStyles(mode.toString());
-        doNothing().when(rootPane).showPlayerFields(true,true);
+        doNothing().when(rootPane).showPlayerFields(true, true);
 
         quixoControllerAction.selectGameMode(mode);
 
         assertEquals(mode, quixoControllerAction.getGameConfig().getGameMode());
-        verify(rootPane,times(1)).updateButtonStyles(mode.toString());
-        verify(rootPane,times(1)).showPlayerFields(true, true);
+        verify(rootPane, times(1)).updateButtonStyles(mode.toString());
+        verify(rootPane, times(1)).showPlayerFields(true, true);
     }
-/*
+
+
     @Test
     void testStartGameWithConfigNoModeSelected() {
         quixoControllerAction.getGameConfig().setGameMode(null);

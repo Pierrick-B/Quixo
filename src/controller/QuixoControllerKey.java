@@ -17,7 +17,7 @@ import model.QuixoStageModel;
  */
 public class QuixoControllerKey extends ControllerKey {
 
-    private QuixoController quixoController;
+    public QuixoController quixoController;
 
     public QuixoControllerKey(Model model, View view, Controller control) {
         super(model, view, control);
@@ -71,7 +71,7 @@ public class QuixoControllerKey extends ControllerKey {
     /**
      * Displays help with available shortcuts
      */
-    private void displayHelp() {
+    public void displayHelp() {
         System.out.println("\n=== HELP - Keyboard shortcuts ===");
         System.out.println("H : Display this help");
         System.out.println("SPACE : Display current action needed");
@@ -83,7 +83,7 @@ public class QuixoControllerKey extends ControllerKey {
     /**
      * Handles restart request
      */
-    private void handleRestartRequest() {
+    public void handleRestartRequest() {
         if (control instanceof QuixoController) {
             QuixoController quixoController = (QuixoController) control;
             if (quixoController.getGameConfig() != null && quixoController.getGameConfig().isConfigured()) {
@@ -98,7 +98,7 @@ public class QuixoControllerKey extends ControllerKey {
     /**
      * Handles quit request
      */
-    private void handleQuitRequest() {
+    public void handleQuitRequest() {
         System.out.println("Quitting the game...");
         System.exit(0);
     }
@@ -106,7 +106,7 @@ public class QuixoControllerKey extends ControllerKey {
     /**
      * Handles space bar for confirmation
      */
-    private void handleSpaceKey(QuixoStageModel stageModel) {
+    public void handleSpaceKey(QuixoStageModel stageModel) {
         switch (stageModel.getState()) {
             case QuixoStageModel.STATE_SELECTDICE:
                 System.out.println("Current action: Select a dice to move.");

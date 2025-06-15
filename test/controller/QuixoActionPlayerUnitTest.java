@@ -13,7 +13,7 @@ import org.mockito.MockitoAnnotations;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class QuixoActionPlayerTest {
+public class QuixoActionPlayerUnitTest {
 
     private Model model;
     private Controller controller;

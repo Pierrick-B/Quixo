@@ -23,8 +23,8 @@ import java.util.ArrayList;
 public class QuixoController extends Controller {
 
     // Attributes for managing game state
-    private GameConfig gameConfig;
-    private DiceGrid grid;
+    public GameConfig gameConfig;
+    public DiceGrid grid;
 
     public QuixoController(Model model, View view) {
         super(model, view);
