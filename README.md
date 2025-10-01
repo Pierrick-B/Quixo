@@ -4,7 +4,7 @@
 
 ## The Game : Quixo
 
-This project is a digital version of the board game Quixo.
+test This project is a digital version of the board game Quixo.
 The game is played with cubes that have three faces: blank, a cross (X), and a circle (O).
 Two players take turns to move cubes on a 5x5 board, with the goal of making a line of 5 identical symbols (horizontally, vertically or diagonally).
 
